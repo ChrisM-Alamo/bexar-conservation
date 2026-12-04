@@ -1,0 +1,55 @@
+scientific_name,common_name,taxonomic_group,priority_tier,deployment_scope,notes
+Setophaga chrysoparia,Golden-cheeked Warbler,Birds,SGCN,Backyard / Field,Endangered SGCN; Edwards Plateau karst juniper-oak woodlands
+Vireo atricapilla,Black-capped Vireo,Birds,SGCN,Field,Post-delisting SGCN; low scrubby oak/sumac canyons
+Lanius ludovicianus,Loggerhead Shrike,Birds,SGCN,Field,SGCN; open pastures and grasslands with thorny brush
+Ammodramus savannarum,Grasshopper Sparrow,Birds,SGCN,Field,SGCN; native prairie and open grasslands
+Melanerpes erythrocephalus,Red-headed Woodpecker,Birds,SGCN,Field,SGCN; open oak savannahs and riparian snags
+Athene cunicularia,Burrowing Owl,Birds,SGCN,Field,"SGCN; open grasslands, prairie dog towns, winter/migrant acoustic check"
+Coccyzus americanus,Yellow-billed Cuckoo,Birds,SGCN,Backyard / Field,"SGCN; riparian woodlands, responds strongly to warm rain/humidity"
+Falco peregrinus,Peregrine Falcon,Birds,SGCN,Field,"SGCN; seasonal migrant along cliffs, reservoirs, and urban corridors"
+Nyctidromus albicollis,Common Pauraque,Birds,Range-Expansion,Backyard / Field,Subtropical nocturnal nightjar expanding north along river corridors
+Megascops trichopsis,Whiskered Screech-Owl,Birds,Range-Expansion,Field,High-value nocturnal acoustic check in canyon/oak woodlands
+Megascops asio,Eastern Screech-Owl,Birds,Sentinel-Baseline,Backyard / Field,Core backyard nocturnal baseline; compare activity vs. ALAN/spectral light
+Strix varia,Barred Owl,Birds,Sentinel-Baseline,Backyard / Field,Riparian/woodland nocturnal sentinel; sensitive to barometric drops
+Bubo virginianus,Great Horned Owl,Birds,Sentinel-Baseline,Backyard / Field,Year-round nocturnal baseline across backyard and TraiLOFT sites
+Pitangus sulphuratus,Great Kiskadee,Birds,Range-Expansion,Backyard / Field,South Texas tyrant flycatcher actively expanding north in Bexar County
+Tyrannus couchii,Couch's Kingbird,Birds,Range-Expansion,Backyard / Field,South Texas brushland kingbird expanding north into San Antonio
+Tyrannus melancholicus,Tropical Kingbird,Birds,Range-Expansion,Field,Rare/expanding neotropical kingbird along riparian corridors
+Myiodynastes luteiventris,Sulphur-bellied Flycatcher,Birds,Range-Expansion,Field,Neotropical migrant; rare vagrant/range-edge acoustic sentinel
+Chloroceryle americana,Green Kingfisher,Birds,Range-Expansion,Field,"Spring-fed creeks and karst riparian corridors (e.g., South Llano)"
+Camptostoma imberbe,Northern Beardless-Tyrannulet,Birds,Range-Expansion,Field,Scrub/riparian woodland edge northward expander
+Ortalis vetula,Plain Chachalaca,Birds,Range-Expansion,Field,Dense riparian brush; northward range-expansion check
+Columbina passerina,Common Ground-Dove,Birds,Range-Expansion,Backyard / Field,Open scrub and dry grassland edge sentinel
+Leptotila verreauxi,White-tipped Dove,Birds,Range-Expansion,Backyard / Field,South Texas brush/riparian species expanding north into Bexar County
+Amazilia yucatanensis,Buff-bellied Hummingbird,Birds,Range-Expansion,Backyard / Field,South Texas/coastal hummingbird expanding inland/northward
+Turdus grayi,Clay-colored Thrush,Birds,Range-Expansion,Backyard / Field,Subtropical thrush steadily expanding north from the Rio Grande Valley
+Icterus gularis,Altamira Oriole,Birds,Range-Expansion,Field,Riparian woodland expander from South Texas
+Icterus graduacauda,Audubon's Oriole,Birds,SGCN / Range-Edge,Field,Tamaulipan brushland/oak-juniper edge specialist
+Arremonops rufivirgatus,Olive Sparrow,Birds,Range-Expansion,Backyard / Field,Dense understory/brush sparrow; northern range-edge sentinel
+Crotophaga sulcirostris,Groove-billed Ani,Birds,Range-Expansion,Field,Post-breeding/fall northward disperser into South-Central Texas
+Perimyotis subflavus,Tricolored Bat,Bats,SGCN,Backyard / Field,Proposed Federally Endangered; forest-edge/riparian ultrasonic monitor
+Lasiurus ega,Southern Yellow Bat,Bats,SGCN / Range-Expansion,Backyard / Field,Palm/riparian roosting bat expanding northward in South-Central TX
+Nyctinomops femorosaccus,Pocketed Free-tailed Bat,Bats,Range-Expansion,Field,Rocky cliffs/canyons; low-ultrasonic/audible echolocation calls
+Eumops perotis,Western Bonneted Bat,Bats,SGCN / Range-Edge,Field,Canyon/cliff roosting bat; very low frequency (~10-15 kHz) calls
+Lasiurus intermedius,Northern Yellow Bat,Bats,Range-Expansion,Backyard / Field,Woodland/palm edge bat; track warm-front foraging pulses
+Tadarida brasiliensis,Mexican Free-tailed Bat,Bats,Sentinel-Baseline,Backyard / Field,High-volume aerial insectivore; benchmark emergence & feeding buzzes
+Lasiurus borealis,Eastern Red Bat,Bats,Sentinel-Baseline,Backyard / Field,Foliage-roosting woodland bat; strong temperature/front response
+Lasiurus cinereus,Hoary Bat,Bats,Sentinel-Baseline,Backyard / Field,Migratory tree bat; track spring/fall front passages
+Nycticeius humeralis,Evening Bat,Bats,Sentinel-Baseline,Backyard / Field,Common urban/suburban woodland bat; baseline acoustic index
+Myotis velifer,Cave Myotis,Bats,Sentinel-Baseline,Field,Karst cave/bridge roosting bat; Edwards Plateau riparian indicator
+Antrozous pallidus,Pallid Bat,Bats,Sentinel-Baseline,Field,Arid/karst gleaning bat; distinctive audible social/directive calls
+Eleutherodactylus marnockii,Cliff Chirping Frog,Amphibians,Karst-Indicator,Backyard / Field,Edwards Plateau limestone/karst endemic; strong humidity indicator
+Eleutherodactylus cystignathoides,Rio Grande Chirping Frog,Amphibians,Sentinel-Baseline,Backyard / Field,Introduced/established urban San Antonio caller; high rain sensitivity
+Incilius nebulifer,Gulf Coast Toad,Amphibians,Sentinel-Baseline,Backyard / Field,Core San Antonio evening/post-rain trill baseline
+Anaxyrus speciosus,Texas Toad,Amphibians,Sentinel-Baseline,Field,Grassland/savannah explosive rain breeder
+Hyla cinerea,Green Treefrog,Amphibians,Sentinel-Baseline,Backyard / Field,Riparian/pond edge caller; sensitive to barometric/humidity shifts
+Hyla chrysoscelis,Cope's Gray Treefrog,Amphibians,Sentinel-Baseline,Field,Woodland/riparian arboreal caller
+Acris blanchardi,Blanchard's Cricket Frog,Amphibians,Sentinel-Baseline,Field,Permanent creek/spring edge indicator (Edwards Plateau streams)
+Pseudacris clarkii,Spotted Chorus Frog,Amphibians,Sentinel-Baseline,Field,Prairie/temporary pool winter-spring rain breeder
+Pseudacris streckeri,Strecker's Chorus Frog,Amphibians,Sentinel-Baseline,Field,Cool-season winter/early-spring caller; clear bell-like whistle
+Gastrophryne olivacea,Western Narrow-mouthed Toad,Amphibians,Sentinel-Baseline,Backyard / Field,Post-rain sheep-like bleat; good soil moisture/humidity proxy
+Scaphiopus couchii,Couch's Spadefoot,Amphibians,Sentinel-Baseline,Field,Explosive warm-rain breeder; track heavy thunderstorm events
+Lithobates berlandieri,Rio Grande Leopard Frog,Amphibians,Sentinel-Baseline,Field,Riparian/creek sentinel across Bexar County & South Texas
+Gryllus texensis,Texas Field Cricket,Insects,Sentinel-Baseline,Backyard / Field,Temperature-dependent chirp rate; nocturnal acoustic floor baseline
+Neoconocephalus triops,Broad-tipped Conehead,Insects,Sentinel-Baseline,Backyard / Field,Loud nocturnal katydid; track seasonal emergence & SPL noise floor
+Tibicen superbus,Superb Dog-day Cicada,Insects,Sentinel-Baseline,Backyard / Field,Summer daytime SPL masking driver; correlate with temp/solar channels

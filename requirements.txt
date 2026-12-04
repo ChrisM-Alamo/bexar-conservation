@@ -1,6 +1,14 @@
 pandas
 pyarrow
-h3
+h3>=4.0.0
 folium
 branca
 pyinaturalist
+python-dotenv
+shapely
+requests
+tzdata
+plotly
+astral
+
+

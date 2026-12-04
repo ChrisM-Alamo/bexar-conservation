@@ -1,0 +1,40 @@
+name: Daily PUC Telemetry Update
+
+on:
+  schedule:
+    # Runs daily at 13:00 UTC (7:00 AM CST / 8:00 AM CDT, right after dawn chorus)
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-puc-telemetry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run PUC GIS & Telemetry Mapper
+        env:
+          BIRDWEATHER_TOKEN: ${{ secrets.BIRDWEATHER_TOKEN }}
+        run: python puc_bexar_gis_mapper.py
+
+      - name: Commit and push updated telemetry outputs
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add output/
+          git diff --staged --quiet || (git commit -m "Automated daily PUC telemetry update [skip ci]" && git push)
