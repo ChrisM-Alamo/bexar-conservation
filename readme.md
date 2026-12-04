@@ -6,6 +6,8 @@ By grouping thousands of field observations into standardized spatial grids, the
 1. **Where are our biodiversity data gaps?**
 2. **Where are high-priority invasives directly threatening sensitive species?**
 
+https://chrism-alamo.github.io/bexar-conservation/
+
 ---
 
 ## How to Read the Maps
