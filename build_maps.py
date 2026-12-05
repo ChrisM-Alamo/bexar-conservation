@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import branca.colormap as cm
 import folium
-from folium.features import GeoJsonTooltip
+from folium.features import GeoJsonPopup, GeoJsonTooltip
 import h3
 import pandas as pd
 from pyinaturalist import get_observations
@@ -230,7 +230,67 @@ def build_maps(skip_fetch: bool = False) -> None:
             name="USGS Topo Base",
             control=True,
         ).add_to(m)
+        m.get_root().header.add_child(
+            folium.Element(
+                """
+                <style>
+                  .leaflet-tooltip, .leaflet-popup-content {
+                    max-width: min(300px, 76vw) !important;
+                    white-space: normal !important;
+                    overflow-wrap: break-word !important;
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+                    font-size: 12px;
+                    line-height: 1.35;
+                  }
+                  .leaflet-popup-content {
+                    margin: 10px 12px !important;
+                  }
+                  .leaflet-popup-content table {
+                    border-collapse: collapse;
+                    width: 100%;
+                    font-size: 12px;
+                    line-height: 1.35;
+                  }
+                  .leaflet-popup-content th {
+                    text-align: left;
+                    vertical-align: top;
+                    white-space: nowrap;
+                    padding: 2px 8px 2px 0;
+                    color: #0f172a;
+                  }
+                  .leaflet-popup-content td {
+                    vertical-align: top;
+                    padding: 2px 0;
+                    color: #334155;
+                  }
+                  @media (hover: none), (max-width: 768px) {
+                    .leaflet-tooltip {
+                      display: none !important;
+                    }
+                    .leaflet-control-layers {
+                      max-width: 78vw;
+                      font-size: 12px;
+                    }
+                  }
+                </style>
+                <script>
+                  window.addEventListener("load", function () {
+                    if (window.innerWidth <= 768) {
+                      document.querySelectorAll(".leaflet-control-layers-expanded").forEach(function (el) {
+                        el.classList.remove("leaflet-control-layers-expanded");
+                      });
+                    }
+                  });
+                </script>
+                """
+            )
+        )
         return m
+
+    popup_style = (
+        "background-color: white; color: #222; font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; "
+        "font-size: 12px; padding: 8px; max-width: min(320px, 74vw); white-space: normal;"
+    )
 
     # Map 1: Richness & Gaps
     m1 = init_base_map()
@@ -242,6 +302,7 @@ def build_maps(skip_fetch: bool = False) -> None:
         make_geojson(hex_summary),
         style_function=lambda f: {"fillColor": r_cmap(f["properties"]["species_richness"]), "color": "#333", "weight": 0.8, "fillOpacity": 0.65},
         tooltip=GeoJsonTooltip(fields=["species_richness", "total_obs", "h3_cell"], aliases=["Richness:", "Obs:", "Cell:"]),
+        popup=GeoJsonPopup(fields=["species_richness", "total_obs", "h3_cell"], aliases=["Richness:", "Obs:", "Cell:"], max_width=280),
     ).add_to(fg_rich)
     fg_rich.add_to(m1)
 
@@ -250,6 +311,7 @@ def build_maps(skip_fetch: bool = False) -> None:
         make_geojson(hex_summary[hex_summary["is_under_surveyed"]]),
         style_function=lambda f: {"fillColor": "#ff7800", "color": "#d95f02", "weight": 1.5, "fillOpacity": 0.5},
         tooltip=GeoJsonTooltip(fields=["total_obs", "species_richness", "h3_cell"], aliases=["Obs:", "Richness:", "Cell:"]),
+        popup=GeoJsonPopup(fields=["total_obs", "species_richness", "h3_cell"], aliases=["Obs:", "Richness:", "Cell:"], max_width=280),
     ).add_to(fg_gaps)
     fg_gaps.add_to(m1)
 
@@ -274,7 +336,12 @@ def build_maps(skip_fetch: bool = False) -> None:
             tooltip=GeoJsonTooltip(
                 fields=["invasive_richness", "invasive_list", "h3_cell"],
                 aliases=["Invasives Count:", "Species:", "Cell:"],
-                style="background-color: white; color: #222; font-family: arial; font-size: 12px; padding: 10px; max-width: 320px; white-space: normal;",
+                style=popup_style,
+            ),
+            popup=GeoJsonPopup(
+                fields=["invasive_richness", "invasive_list", "h3_cell"],
+                aliases=["Invasives Count:", "Species:", "Cell:"],
+                max_width=300,
             ),
         ).add_to(fg_inv)
         fg_inv.add_to(m2)
@@ -294,7 +361,12 @@ def build_maps(skip_fetch: bool = False) -> None:
             tooltip=GeoJsonTooltip(
                 fields=["sgcn_richness", "sgcn_list", "h3_cell"],
                 aliases=["SGCN Count:", "Species:", "Cell:"],
-                style="background-color: white; color: #222; font-family: arial; font-size: 12px; padding: 10px; max-width: 320px; white-space: normal;",
+                style=popup_style,
+            ),
+            popup=GeoJsonPopup(
+                fields=["sgcn_richness", "sgcn_list", "h3_cell"],
+                aliases=["SGCN Count:", "Species:", "Cell:"],
+                max_width=300,
             ),
         ).add_to(fg_sgcn)
         fg_sgcn.add_to(m2)
@@ -318,7 +390,12 @@ def build_maps(skip_fetch: bool = False) -> None:
             tooltip=GeoJsonTooltip(
                 fields=["sgcn_list", "invasive_list", "h3_cell"],
                 aliases=["SGCN at Risk:", "Invasives Present:", "Cell ID:"],
-                style="background-color: white; color: #222; font-family: arial; font-size: 12px; padding: 10px; max-width: 340px; white-space: normal;",
+                style=popup_style,
+            ),
+            popup=GeoJsonPopup(
+                fields=["sgcn_list", "invasive_list", "h3_cell"],
+                aliases=["SGCN at Risk:", "Invasives Present:", "Cell ID:"],
+                max_width=300,
             ),
         ).add_to(fg_overlap)
         fg_overlap.add_to(m2)

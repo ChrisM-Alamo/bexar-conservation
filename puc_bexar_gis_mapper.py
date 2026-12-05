@@ -541,7 +541,18 @@ def export_h3_folium_map(df: pd.DataFrame, output_html: Union[str, Path] = OUTPU
         attr=USGS_ATTR,
         control_scale=True,
     )
-    m.get_root().header.add_child(folium.Element(f"<title>{PROJECT_BRAND}</title>"))
+    m.get_root().header.add_child(
+        folium.Element(
+            f"""
+            <title>{PROJECT_BRAND}</title>
+            <style>
+              @media (hover: none), (max-width: 768px) {{
+                .leaflet-tooltip {{ display: none !important; }}
+              }}
+            </style>
+            """
+        )
+    )
     m.get_root().html.add_child(
         folium.Element(
             f"""
@@ -553,14 +564,16 @@ def export_h3_folium_map(df: pd.DataFrame, output_html: Union[str, Path] = OUTPU
                 z-index: 9999;
                 background: rgba(15, 23, 42, 0.9);
                 color: #f8fafc;
-                padding: 8px 16px;
+                padding: 6px 12px;
                 border-radius: 6px;
                 border: 1px solid #334155;
                 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                font-size: 13px;
+                font-size: clamp(11px, 2.8vw, 13px);
                 font-weight: 600;
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-                white-space: nowrap;
+                max-width: calc(100vw - 96px);
+                text-align: center;
+                white-space: normal;
             ">{PROJECT_BRAND}</div>
             """
         )
@@ -625,6 +638,7 @@ def export_h3_folium_map(df: pd.DataFrame, output_html: Union[str, Path] = OUTPU
                 "fillOpacity": 0.35,
             },
             tooltip=folium.Tooltip(tooltip_html, sticky=True),
+            popup=folium.Popup(tooltip_html, max_width=280),
         ).add_to(m)
 
     m.save(str(output_path))
@@ -668,18 +682,18 @@ def export_plotly_dashboard(
     night_df = work[work["solar_phase"].isin(["Astronomical Night", "Twilight"])]
 
     fig = make_subplots(
-        rows=3,
-        cols=2,
-        vertical_spacing=0.11,
-        horizontal_spacing=0.22,
-        row_heights=[0.33, 0.33, 0.34],
+        rows=4,
+        cols=1,
+        vertical_spacing=0.09,
+        row_heights=[0.27, 0.27, 0.23, 0.23],
         specs=[
-            [{"colspan": 2, "secondary_y": True}, None],
-            [{"colspan": 2, "secondary_y": True}, None],
-            [{"secondary_y": False}, {"secondary_y": False}],
+            [{"secondary_y": True}],
+            [{"secondary_y": True}],
+            [{"secondary_y": False}],
+            [{"secondary_y": False}],
         ],
         subplot_titles=(
-            "Hourly Detections by Solar Phase (America/Chicago) & AS7341 Clear Light Overlay",
+            "Hourly Detections by Solar Phase (America/Chicago) & AS7341 Clear Light",
             "Barometric Pressure (mb) & Temperature (°F) vs. Hourly Detection Rate",
             f"Daytime Species ({len(day_df)} detections)",
             f"Night & Twilight Species ({len(night_df)} detections)",
@@ -820,26 +834,30 @@ def export_plotly_dashboard(
             secondary_y=use_secondary,
         )
 
-    # --- PANEL (c): Day vs. Night & Twilight Species Breakdown with Confidence Scores ---
-    def _build_species_panel(subset: pd.DataFrame, col_idx: int, is_night_panel: bool, show_colorbar: bool) -> int:
+    # --- PANELS (c) & (d): Full-width Day vs. Night & Twilight Species Breakdown ---
+    def _build_species_panel(subset: pd.DataFrame, row_idx: int, is_night_panel: bool, show_colorbar: bool) -> int:
         if subset.empty:
             empty_msg = (
                 "No nocturnal / twilight detections in this window"
                 if is_night_panel
                 else "No daytime detections in this window"
             )
-            fig.add_annotation(
-                text=empty_msg,
-                xref=f"x{2 + col_idx} domain",
-                yref=f"y{4 + col_idx} domain",
-                x=0.5,
-                y=0.5,
-                showarrow=False,
-                font={"size": 13, "color": "#64748b"},
+            fig.add_trace(
+                go.Scatter(
+                    x=[0.5],
+                    y=[0.5],
+                    mode="text",
+                    text=[empty_msg],
+                    textfont={"size": 13, "color": "#64748b"},
+                    hoverinfo="skip",
+                    showlegend=False,
+                ),
+                row=row_idx,
+                col=1,
             )
-            fig.update_xaxes(visible=False, row=3, col=col_idx)
-            fig.update_yaxes(visible=False, row=3, col=col_idx)
-            return 0
+            fig.update_xaxes(visible=False, range=[0, 1], row=row_idx, col=1)
+            fig.update_yaxes(visible=False, range=[0, 1], row=row_idx, col=1)
+            return 1
 
         summary = (
             subset.groupby("species.commonName", dropna=False)
@@ -889,10 +907,10 @@ def export_plotly_dashboard(
         }
         if show_colorbar:
             marker_cfg["colorbar"] = {
-                "title": "Mean Conf",
-                "len": 0.28,
-                "y": 0.14,
-                "thickness": 14,
+                "title": "Conf",
+                "len": 0.20,
+                "y": 0.11 if row_idx == 4 else 0.36,
+                "thickness": 12,
             }
 
         hover_phase_line = (
@@ -929,24 +947,25 @@ def export_plotly_dashboard(
                 ),
                 showlegend=False,
             ),
-            row=3,
-            col=col_idx,
+            row=row_idx,
+            col=1,
         )
         max_x = max(int(summary["detections"].max()), 1)
         fig.update_xaxes(
             title_text="Detections",
-            range=[0, max_x * 1.45],
+            range=[0, max_x * 1.42],
             dtick=1 if max_x <= 10 else None,
-            row=3,
-            col=col_idx,
+            row=row_idx,
+            col=1,
         )
+        fig.update_yaxes(automargin=True, row=row_idx, col=1)
         return len(summary)
 
-    day_species_cnt = _build_species_panel(day_df, col_idx=1, is_night_panel=False, show_colorbar=night_df.empty)
-    night_species_cnt = _build_species_panel(night_df, col_idx=2, is_night_panel=True, show_colorbar=not night_df.empty)
-    max_species_rows = max(day_species_cnt, night_species_cnt, 1)
+    day_species_cnt = _build_species_panel(day_df, row_idx=3, is_night_panel=False, show_colorbar=night_df.empty)
+    night_species_cnt = _build_species_panel(night_df, row_idx=4, is_night_panel=True, show_colorbar=not night_df.empty)
+    total_species_rows = day_species_cnt + night_species_cnt
 
-    # KPI subtitle across full telemetry window
+    # KPI subtitle across full telemetry window (2 compact lines for mobile readability)
     avg_temp_str = f"{env_df['temp_f'].mean():.1f} °F" if not env_df.empty and "temp_f" in env_df else "N/A"
     avg_press_str = f"{env_df['environment.pressure'].mean():.1f} mb" if not env_df.empty and "environment.pressure" in env_df else "N/A"
     avg_spl_str = f"{env_df['environment.spl'].mean():.1f} dB" if not env_df.empty and "environment.spl" in env_df else "N/A"
@@ -958,39 +977,52 @@ def export_plotly_dashboard(
     night_cnt = int((work["solar_phase"] == "Astronomical Night").sum())
     twi_cnt = int((work["solar_phase"] == "Twilight").sum())
 
-    subtitle = (
-        f"Detections: {len(work)} ({work['species.commonName'].nunique()} species) | "
-        f"Day: {len(day_df)} | Twilight: {twi_cnt} | NocMig Night: {night_cnt} | "
+    subtitle_line1 = (
+        f"{station_name} · Detections: {len(work)} ({work['species.commonName'].nunique()} spp) | "
+        f"Day: {len(day_df)} · Twi: {twi_cnt} · Night: {night_cnt}"
+    )
+    subtitle_line2 = (
         f"Avg Temp: {avg_temp_str} | Pressure: {avg_press_str} | "
-        f"Noise: {avg_spl_str} | Avg Blue ALAN: {avg_alan_str}"
+        f"Noise: {avg_spl_str} | Blue ALAN: {avg_alan_str}"
     )
 
     fig.update_layout(
         title={
-            "text": f"<b>{PROJECT_BRAND}</b> · {station_name}<br><sup>{subtitle}</sup>",
+            "text": f"<b>{PROJECT_BRAND}</b><br><sup>{subtitle_line1}<br>{subtitle_line2}</sup>",
             "x": 0.02,
             "xanchor": "left",
         },
         barmode="stack",
         template="plotly_white",
-        height=max(1050, 760 + max_species_rows * 32),
-        margin={"l": 70, "r": 105, "t": 100, "b": 50},
-        legend={"orientation": "h", "yanchor": "bottom", "y": 1.01, "xanchor": "right", "x": 1.0},
+        autosize=True,
+        height=max(1220, 920 + total_species_rows * 34),
+        margin={"l": 56, "r": 72, "t": 125, "b": 48},
+        legend={"orientation": "h", "yanchor": "bottom", "y": 1.01, "xanchor": "left", "x": 0.0},
     )
 
     # Sync time axis between Panel (a) and Panel (b)
     fig.update_xaxes(matches="x", row=2, col=1)
     fig.update_yaxes(title_text="Detections / hr", row=1, col=1, secondary_y=False)
-    fig.update_yaxes(title_text="AS7341 Clear Light", row=1, col=1, secondary_y=True, showgrid=False)
+    fig.update_yaxes(title_text="AS7341 Clear", row=1, col=1, secondary_y=True, showgrid=False)
     fig.update_yaxes(title_text="Pressure (mb)", row=2, col=1, secondary_y=False)
     fig.update_yaxes(title_text="Temp (°F)", row=2, col=1, secondary_y=True, showgrid=False)
 
-    html_doc = fig.to_html(include_plotlyjs="cdn", full_html=True)
-    html_doc = html_doc.replace(
-        "<head>",
-        f"<head>\n  <title>{PROJECT_BRAND}</title>",
-        1,
+    html_doc = fig.to_html(
+        include_plotlyjs="cdn",
+        full_html=True,
+        config={"responsive": True, "displaylogo": False},
     )
+    mobile_head = f"""<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{PROJECT_BRAND}</title>
+  <style>
+    html, body {{ margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: #ffffff; }}
+    .plotly-graph-div {{ width: 100% !important; }}
+    @media (max-width: 768px) {{
+      .modebar {{ display: none !important; }}
+    }}
+  </style>"""
+    html_doc = html_doc.replace("<head>", mobile_head, 1)
     output_path.write_text(html_doc, encoding="utf-8")
     print(f"Saved interactive Plotly dashboard to {output_path}")
 
