@@ -1,4 +1,4 @@
-# AGENTS.md — Bexar Conservation GIS & Acoustic Telemetry Rules
+# AGENTS.md — Project ALAMO (Alamo Landscape & Acoustic Monitoring Observatory)
 
 This repository supports wildlife conservation GIS and acoustic telemetry workflows for Bexar County / San Antonio, Texas (including BirdWeather PUC station API and offline microSD deployments).
 

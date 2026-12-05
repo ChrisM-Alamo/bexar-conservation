@@ -1,4 +1,4 @@
-# Bexar County Ecological Monitoring & Conservation Maps
+# Project ALAMO — Alamo Landscape & Acoustic Monitoring Observatory
 
 This project translates community science data from **iNaturalist** into interactive conservation maps for **Bexar County, Texas**. 
 

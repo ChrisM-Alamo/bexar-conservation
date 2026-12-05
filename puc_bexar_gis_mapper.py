@@ -37,6 +37,7 @@ HOME_LON = -98.4936  # Replace with your exact backyard lon
 # Exact case-sensitive USGS National Map Topographic REST Endpoint
 USGS_TOPO_URL = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}"
 USGS_ATTR = 'Tiles courtesy of the <a href="https://usgs.gov/">U.S. Geological Survey</a>'
+PROJECT_BRAND = "Project ALAMO — Alamo Landscape & Acoustic Monitoring Observatory"
 
 
 def load_watchlist(csv_path: Union[str, Path]) -> pd.DataFrame:
@@ -540,6 +541,30 @@ def export_h3_folium_map(df: pd.DataFrame, output_html: Union[str, Path] = OUTPU
         attr=USGS_ATTR,
         control_scale=True,
     )
+    m.get_root().header.add_child(folium.Element(f"<title>{PROJECT_BRAND}</title>"))
+    m.get_root().html.add_child(
+        folium.Element(
+            f"""
+            <div style="
+                position: fixed;
+                top: 12px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 9999;
+                background: rgba(15, 23, 42, 0.9);
+                color: #f8fafc;
+                padding: 8px 16px;
+                border-radius: 6px;
+                border: 1px solid #334155;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-size: 13px;
+                font-weight: 600;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+                white-space: nowrap;
+            ">{PROJECT_BRAND}</div>
+            """
+        )
+    )
 
     for h3_idx, group in df.groupby("h3_res8"):
         boundary = h3.cell_to_boundary(h3_idx)
@@ -942,14 +967,14 @@ def export_plotly_dashboard(
 
     fig.update_layout(
         title={
-            "text": f"<b>Bexar Conservation — {station_name} Telemetry Dashboard</b><br><sup>{subtitle}</sup>",
+            "text": f"<b>{PROJECT_BRAND}</b> · {station_name}<br><sup>{subtitle}</sup>",
             "x": 0.02,
             "xanchor": "left",
         },
         barmode="stack",
         template="plotly_white",
         height=max(1050, 760 + max_species_rows * 32),
-        margin={"l": 70, "r": 80, "t": 100, "b": 50},
+        margin={"l": 70, "r": 105, "t": 100, "b": 50},
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.01, "xanchor": "right", "x": 1.0},
     )
 
@@ -960,12 +985,18 @@ def export_plotly_dashboard(
     fig.update_yaxes(title_text="Pressure (mb)", row=2, col=1, secondary_y=False)
     fig.update_yaxes(title_text="Temp (°F)", row=2, col=1, secondary_y=True, showgrid=False)
 
-    fig.write_html(str(output_path), include_plotlyjs="cdn")
+    html_doc = fig.to_html(include_plotlyjs="cdn", full_html=True)
+    html_doc = html_doc.replace(
+        "<head>",
+        f"<head>\n  <title>{PROJECT_BRAND}</title>",
+        1,
+    )
+    output_path.write_text(html_doc, encoding="utf-8")
     print(f"Saved interactive Plotly dashboard to {output_path}")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bexar Conservation BirdWeather PUC GIS Mapper")
+    parser = argparse.ArgumentParser(description=f"{PROJECT_BRAND} — BirdWeather PUC GIS Mapper")
     parser.add_argument(
         "--dry-run",
         action="store_true",

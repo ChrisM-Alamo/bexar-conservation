@@ -3,6 +3,7 @@
 <head>
     
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <title>Project ALAMO — Alamo Landscape & Acoustic Monitoring Observatory</title>
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -16,7 +17,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_0c267c51efca07dedf117ea927951b1d {
+                #map_5cd8702265aaa4c6c836ec83800cecbc {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -258,14 +259,33 @@
 <body>
     
     
-            <div class="folium-map" id="map_0c267c51efca07dedf117ea927951b1d" ></div>
+            <div style="
+                position: fixed;
+                top: 12px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 9999;
+                background: rgba(15, 23, 42, 0.9);
+                color: #f8fafc;
+                padding: 8px 16px;
+                border-radius: 6px;
+                border: 1px solid #334155;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-size: 13px;
+                font-weight: 600;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+                white-space: nowrap;
+            ">Project ALAMO — Alamo Landscape & Acoustic Monitoring Observatory</div>
+            
+    
+            <div class="folium-map" id="map_5cd8702265aaa4c6c836ec83800cecbc" ></div>
         
 </body>
 <script>
     
     
-            var map_0c267c51efca07dedf117ea927951b1d = L.map(
-                "map_0c267c51efca07dedf117ea927951b1d",
+            var map_5cd8702265aaa4c6c836ec83800cecbc = L.map(
+                "map_5cd8702265aaa4c6c836ec83800cecbc",
                 {
                     center: [29.434079571428576, -98.68553864285717],
                     crs: L.CRS.EPSG3857,
@@ -277,13 +297,13 @@
 
                 }
             );
-            L.control.scale().addTo(map_0c267c51efca07dedf117ea927951b1d);
+            L.control.scale().addTo(map_5cd8702265aaa4c6c836ec83800cecbc);
 
             
 
         
     
-            var tile_layer_a091c309c0ace00aa7a55a4c43ce2a3f = L.tileLayer(
+            var tile_layer_7a7147164bfc0d0d516a9b4dd1ab1989 = L.tileLayer(
                 "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}",
                 {
   "minZoom": 0,
@@ -300,17 +320,17 @@
             );
         
     
-            tile_layer_a091c309c0ace00aa7a55a4c43ce2a3f.addTo(map_0c267c51efca07dedf117ea927951b1d);
+            tile_layer_7a7147164bfc0d0d516a9b4dd1ab1989.addTo(map_5cd8702265aaa4c6c836ec83800cecbc);
         
     
-        function geo_json_8b2d3aa3e54ca378a62c3a2520adb059_styler(feature) {
+        function geo_json_6595d449fd2e94754ae36b71de372b7a_styler(feature) {
             switch(feature.id) {
                 default:
                     return {"color": "#ff00ff", "fillColor": "#ff00ff", "fillOpacity": 0.35, "weight": 2};
             }
         }
 
-        function geo_json_8b2d3aa3e54ca378a62c3a2520adb059_onEachFeature(feature, layer) {
+        function geo_json_6595d449fd2e94754ae36b71de372b7a_onEachFeature(feature, layer) {
             (function propagate(parent){
                 if (typeof parent.eachLayer !== "function") {return;}
                 parent.eachLayer(function (child) {
@@ -322,23 +342,23 @@
             layer.on({
             });
         };
-        var geo_json_8b2d3aa3e54ca378a62c3a2520adb059 = L.geoJson(null, {
-                onEachFeature: geo_json_8b2d3aa3e54ca378a62c3a2520adb059_onEachFeature,
+        var geo_json_6595d449fd2e94754ae36b71de372b7a = L.geoJson(null, {
+                onEachFeature: geo_json_6595d449fd2e94754ae36b71de372b7a_onEachFeature,
             
-                style: geo_json_8b2d3aa3e54ca378a62c3a2520adb059_styler,
+                style: geo_json_6595d449fd2e94754ae36b71de372b7a_styler,
             ...{
 }
         });
 
-        function geo_json_8b2d3aa3e54ca378a62c3a2520adb059_add (data) {
-            geo_json_8b2d3aa3e54ca378a62c3a2520adb059
+        function geo_json_6595d449fd2e94754ae36b71de372b7a_add (data) {
+            geo_json_6595d449fd2e94754ae36b71de372b7a
                 .addData(data);
         }
-            geo_json_8b2d3aa3e54ca378a62c3a2520adb059_add({"features": [{"geometry": {"coordinates": [[[-98.67996157238302, 29.42928187079447], [-98.67505912807592, 29.432088491303457], [-98.67542769300161, 29.437250405588586], [-98.68069916102858, 29.439605799830883], [-98.68560191131061, 29.436799081550976], [-98.68523288758861, 29.431637066816094], [-98.67996157238302, 29.42928187079447]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_6595d449fd2e94754ae36b71de372b7a_add({"features": [{"geometry": {"coordinates": [[[-98.67996157238302, 29.42928187079447], [-98.67505912807592, 29.432088491303457], [-98.67542769300161, 29.437250405588586], [-98.68069916102858, 29.439605799830883], [-98.68560191131061, 29.436799081550976], [-98.68523288758861, 29.431637066816094], [-98.67996157238302, 29.42928187079447]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_8b2d3aa3e54ca378a62c3a2520adb059.bindTooltip(
+            geo_json_6595d449fd2e94754ae36b71de372b7a.bindTooltip(
                 `<div>
                      
         <div style="font-family: sans-serif; font-size: 12px; min-width: 245px;">
@@ -360,17 +380,17 @@
             );
         
     
-            geo_json_8b2d3aa3e54ca378a62c3a2520adb059.addTo(map_0c267c51efca07dedf117ea927951b1d);
+            geo_json_6595d449fd2e94754ae36b71de372b7a.addTo(map_5cd8702265aaa4c6c836ec83800cecbc);
         
     
-        function geo_json_93678bc4b5725d227a6ae36f244ece70_styler(feature) {
+        function geo_json_ab7dec6ff4e899254a63d37a4a735415_styler(feature) {
             switch(feature.id) {
                 default:
                     return {"color": "#ff00ff", "fillColor": "#ff00ff", "fillOpacity": 0.35, "weight": 2};
             }
         }
 
-        function geo_json_93678bc4b5725d227a6ae36f244ece70_onEachFeature(feature, layer) {
+        function geo_json_ab7dec6ff4e899254a63d37a4a735415_onEachFeature(feature, layer) {
             (function propagate(parent){
                 if (typeof parent.eachLayer !== "function") {return;}
                 parent.eachLayer(function (child) {
@@ -382,23 +402,23 @@
             layer.on({
             });
         };
-        var geo_json_93678bc4b5725d227a6ae36f244ece70 = L.geoJson(null, {
-                onEachFeature: geo_json_93678bc4b5725d227a6ae36f244ece70_onEachFeature,
+        var geo_json_ab7dec6ff4e899254a63d37a4a735415 = L.geoJson(null, {
+                onEachFeature: geo_json_ab7dec6ff4e899254a63d37a4a735415_onEachFeature,
             
-                style: geo_json_93678bc4b5725d227a6ae36f244ece70_styler,
+                style: geo_json_ab7dec6ff4e899254a63d37a4a735415_styler,
             ...{
 }
         });
 
-        function geo_json_93678bc4b5725d227a6ae36f244ece70_add (data) {
-            geo_json_93678bc4b5725d227a6ae36f244ece70
+        function geo_json_ab7dec6ff4e899254a63d37a4a735415_add (data) {
+            geo_json_ab7dec6ff4e899254a63d37a4a735415
                 .addData(data);
         }
-            geo_json_93678bc4b5725d227a6ae36f244ece70_add({"features": [{"geometry": {"coordinates": [[[-98.69013530467777, 29.428829998561252], [-98.68523288758861, 29.431637066816094], [-98.68560191131061, 29.436799081550976], [-98.69087381092885, 29.439154128348434], [-98.6957765338146, 29.436346962235714], [-98.6954070512834, 29.43118484719981], [-98.69013530467777, 29.428829998561252]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_ab7dec6ff4e899254a63d37a4a735415_add({"features": [{"geometry": {"coordinates": [[[-98.69013530467777, 29.428829998561252], [-98.68523288758861, 29.431637066816094], [-98.68560191131061, 29.436799081550976], [-98.69087381092885, 29.439154128348434], [-98.6957765338146, 29.436346962235714], [-98.6954070512834, 29.431184847199802], [-98.69013530467777, 29.428829998561252]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_93678bc4b5725d227a6ae36f244ece70.bindTooltip(
+            geo_json_ab7dec6ff4e899254a63d37a4a735415.bindTooltip(
                 `<div>
                      
         <div style="font-family: sans-serif; font-size: 12px; min-width: 245px;">
@@ -420,7 +440,7 @@
             );
         
     
-            geo_json_93678bc4b5725d227a6ae36f244ece70.addTo(map_0c267c51efca07dedf117ea927951b1d);
+            geo_json_ab7dec6ff4e899254a63d37a4a735415.addTo(map_5cd8702265aaa4c6c836ec83800cecbc);
         
 </script>
 </html>
