@@ -42,6 +42,14 @@ Use the layer control panel in the **top-right corner** of each map to toggle vi
 
 ---
 
+### Backyard Bioacoustics & Nocturnal Telemetry (`PUC Telemetry`)
+
+* **Purpose:** Complements the county-wide iNaturalist spatial layers with continuous, automated acoustic and ultrasonic biodiversity monitoring in Bexar County. By pairing 24/7 passive detections with local microclimate and spectral light telemetry, this module tracks seasonal avian phenology, nocturnal flight calls (`nocMig`), and urban bat activity while evaluating how weather fronts and artificial light at night (ALAN) influence wildlife behavior.
+* **Spatial & Temporal Context:** Aggregates BirdWeather PUC detections (acoustic bird calls and ultrasonic bat passes), flagging regional Species of Greatest Conservation Need (SGCN) and priority sentinels via `bexar_priority_watchlist.csv`.
+* **Environmental & Nocturnal Fusion:** Joins acoustic and ultrasonic detections with on-board **BME688** weather/air-quality telemetry (temperature, barometric pressure, humidity, eAQI/tVOC, ambient SPL) and **AS7341** spectral light sensors, classifying activity across solar phases (`Day`, `Twilight`, and `Astronomical Night`) via `astral`.
+
+---
+
 ## Data Source & Methodology
 
 * **Data Feed:** [iNaturalist Research Grade Observations](https://www.inaturalist.org/) within Bexar County (Place ID: `49994`) over a rolling 12-month window.
