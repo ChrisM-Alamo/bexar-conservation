@@ -192,14 +192,19 @@ def build_maps(skip_fetch: bool = False) -> None:
         sgcn_obs=("is_sgcn", "sum"),
     ).reset_index()
 
+    def format_counted_species(names: pd.Series) -> str:
+        counts = names.value_counts()
+        ordered = sorted(counts.items(), key=lambda kv: (-int(kv[1]), str(kv[0])))
+        return ", ".join(f"{name} ({int(cnt)})" for name, cnt in ordered)
+
     inv_richness = df[df["is_invasive"]].groupby("h3_cell")["invasive_name"].agg(
         invasive_richness="nunique",
-        invasive_list=lambda names: ", ".join(sorted(names.unique())),
+        invasive_list=format_counted_species,
     ).reset_index()
 
     sgcn_richness = df[df["is_sgcn"]].groupby("h3_cell")["sgcn_name"].agg(
         sgcn_richness="nunique",
-        sgcn_list=lambda names: ", ".join(sorted(names.unique())),
+        sgcn_list=format_counted_species,
     ).reset_index()
 
     hex_summary = hex_summary.merge(inv_richness, on="h3_cell", how="left").merge(sgcn_richness, on="h3_cell", how="left")
@@ -263,6 +268,60 @@ def build_maps(skip_fetch: bool = False) -> None:
                     padding: 2px 0;
                     color: #334155;
                   }
+                  .alamo-legend {
+                    position: fixed;
+                    bottom: 18px;
+                    left: 10px;
+                    z-index: 1000;
+                    background: rgba(255, 255, 255, 0.94);
+                    border: 1px solid #cbd5e1;
+                    border-radius: 8px;
+                    padding: 8px 10px;
+                    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+                    font-size: 11px;
+                    line-height: 1.35;
+                    color: #0f172a;
+                    max-width: min(230px, 64vw);
+                  }
+                  .alamo-legend-title {
+                    font-weight: 700;
+                    margin-bottom: 4px;
+                    font-size: 11px;
+                  }
+                  .alamo-legend-row {
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    margin-top: 3px;
+                  }
+                  .alamo-swatch {
+                    width: 11px;
+                    height: 11px;
+                    border-radius: 3px;
+                    flex-shrink: 0;
+                    border: 1px solid rgba(15, 23, 42, 0.25);
+                  }
+                  .alamo-grad-bar {
+                    height: 9px;
+                    border-radius: 4px;
+                    background: linear-gradient(to right, #ffffd9, #c7e9b4, #41b6c4, #225ea8, #081d58);
+                    border: 1px solid rgba(15, 23, 42, 0.2);
+                    margin: 3px 0 2px;
+                  }
+                  .alamo-grad-labels {
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 10px;
+                    color: #475569;
+                  }
+                  .alamo-legend-meta {
+                    margin-top: 5px;
+                    padding-top: 4px;
+                    border-top: 1px solid #e2e8f0;
+                    font-size: 10px;
+                    color: #64748b;
+                  }
                   @media (hover: none), (max-width: 768px) {
                     .leaflet-tooltip {
                       display: none !important;
@@ -270,6 +329,11 @@ def build_maps(skip_fetch: bool = False) -> None:
                     .leaflet-control-layers {
                       max-width: 78vw;
                       font-size: 12px;
+                    }
+                    .alamo-legend {
+                      bottom: 24px;
+                      padding: 6px 8px;
+                      font-size: 10px;
                     }
                   }
                 </style>
@@ -292,9 +356,12 @@ def build_maps(skip_fetch: bool = False) -> None:
         "font-size: 12px; padding: 8px; max-width: min(320px, 74vw); white-space: normal;"
     )
 
+    updated_stamp = today.strftime("%b %d, %Y")
+    max_richness = max(int(hex_summary["species_richness"].max()), 1)
+
     # Map 1: Richness & Gaps
     m1 = init_base_map()
-    r_cmap = cm.linear.YlGnBu_09.scale(1, max(hex_summary["species_richness"].max(), 1))
+    r_cmap = cm.linear.YlGnBu_09.scale(1, max_richness)
     r_cmap.caption = "Species Richness"
 
     fg_rich = folium.FeatureGroup(name="Species Richness", show=True)
@@ -314,6 +381,23 @@ def build_maps(skip_fetch: bool = False) -> None:
         popup=GeoJsonPopup(fields=["total_obs", "species_richness", "h3_cell"], aliases=["Obs:", "Richness:", "Cell:"], max_width=280),
     ).add_to(fg_gaps)
     fg_gaps.add_to(m1)
+
+    m1.get_root().html.add_child(
+        folium.Element(
+            f"""
+            <div class="alamo-legend">
+              <div class="alamo-legend-title">Species Richness (H3 Res 8)</div>
+              <div class="alamo-grad-bar"></div>
+              <div class="alamo-grad-labels"><span>1 sp</span><span>{max_richness:,} spp</span></div>
+              <div class="alamo-legend-row">
+                <span class="alamo-swatch" style="background:#ff7800;"></span>
+                <span>Bio-Gaps (&le; 5 obs)</span>
+              </div>
+              <div class="alamo-legend-meta">Rolling 12-mo &middot; Updated {updated_stamp}</div>
+            </div>
+            """
+        )
+    )
 
     folium.LayerControl(collapsed=False).add_to(m1)
     m1.save(str(RICHNESS_MAP_HTML))
@@ -399,6 +483,29 @@ def build_maps(skip_fetch: bool = False) -> None:
             ),
         ).add_to(fg_overlap)
         fg_overlap.add_to(m2)
+
+    m2.get_root().html.add_child(
+        folium.Element(
+            f"""
+            <div class="alamo-legend">
+              <div class="alamo-legend-title">Conservation Threats (H3 Res 8)</div>
+              <div class="alamo-legend-row">
+                <span class="alamo-swatch" style="background:#e41a1c;"></span>
+                <span>Invasive Pressure</span>
+              </div>
+              <div class="alamo-legend-row">
+                <span class="alamo-swatch" style="background:#2b8cbe;"></span>
+                <span>SGCN Refugia</span>
+              </div>
+              <div class="alamo-legend-row">
+                <span class="alamo-swatch" style="background:#ff00ff;"></span>
+                <span>Direct Threat Overlap</span>
+              </div>
+              <div class="alamo-legend-meta">Rolling 12-mo &middot; Updated {updated_stamp}</div>
+            </div>
+            """
+        )
+    )
 
     folium.LayerControl(collapsed=False).add_to(m2)
     m2.save(str(THREATS_MAP_HTML))

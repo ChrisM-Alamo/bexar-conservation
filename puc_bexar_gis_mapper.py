@@ -471,13 +471,24 @@ def process_telemetry_and_watchlist(df: pd.DataFrame, watchlist_df: pd.DataFrame
     # Blue ALAN ratio: (f1 + f2 + f3) / clear
     df["blue_alan_ratio"] = compute_blue_alan_ratio(df)
 
+    # Build BirdWeather web spectrogram URL for Live API detections
+    if "id" in df.columns and "source" in df.columns:
+        df["detection_url"] = df.apply(
+            lambda r: f"https://app.birdweather.com/detections/{r['id']}"
+            if r.get("source") == "Live_API" and pd.notna(r.get("id"))
+            else "",
+            axis=1,
+        )
+    else:
+        df["detection_url"] = ""
+
     # --- 1. PRIORITY DETECTIONS LOG ---
     priority_hits = df[df["priority_tier"] != ""].copy()
     priority_cols = [
         c for c in [
             "timestamp", "solar_phase", "priority_tier", "taxonomic_group", "species.commonName",
             "sci_clean", "confidence", "h3_res8", "temp_f", "environment.pressure",
-            "environment.spl", "light.clear", "blue_alan_ratio", "notes", "source"
+            "environment.spl", "light.clear", "blue_alan_ratio", "detection_url", "soundscape.url", "notes", "source"
         ] if c in priority_hits.columns
     ]
     priority_hits = priority_hits[priority_cols].sort_values("timestamp", ascending=False)
@@ -765,11 +776,91 @@ def _render_species_card_html(subset: pd.DataFrame, title: str, is_night_panel: 
     """
 
 
+def _render_priority_alerts_card_html(df: pd.DataFrame, max_rows: int = 10) -> str:
+    """Builds a compact Recent Watchlist & SGCN Alerts card with tap-to-listen BirdWeather audio links."""
+    hits = df[df["priority_tier"] != ""].copy() if "priority_tier" in df.columns else pd.DataFrame()
+    total_hits = len(hits)
+    badge = f"{total_hits} alert{'s' if total_hits != 1 else ''}"
+
+    if hits.empty:
+        return f"""
+        <section class="card">
+          <div class="card-head">
+            <h2>Recent Watchlist &amp; SGCN Alerts</h2>
+            <span class="pill pill-muted">{badge}</span>
+          </div>
+          <p class="empty-note">No priority watchlist species detected in this window.</p>
+        </section>
+        """
+
+    hits = hits.sort_values("timestamp", ascending=False).head(max_rows)
+    items_html = []
+    for _, r in hits.iterrows():
+        ts_str = r["timestamp"].strftime("%b %d, %I:%M %p") if pd.notna(r.get("timestamp")) else ""
+        common = html.escape(str(r.get("species.commonName") or r.get("sci_clean") or "Unknown"))
+        tier = html.escape(str(r.get("priority_tier", "")))
+        phase = str(r.get("solar_phase", ""))
+        phase_cls = "pill-night" if phase == "Astronomical Night" else ("pill-twi" if phase == "Twilight" else "pill-day")
+        phase_lbl = "Night" if phase == "Astronomical Night" else phase
+
+        conf = r.get("confidence")
+        conf_txt = f"conf {conf:.2f}" if pd.notna(conf) else ""
+        env_bits = []
+        if pd.notna(r.get("temp_f")):
+            env_bits.append(f"{r['temp_f']:.1f} °F")
+        if pd.notna(r.get("environment.pressure")):
+            env_bits.append(f"{r['environment.pressure']:.0f} mb")
+        if pd.notna(r.get("environment.spl")):
+            env_bits.append(f"{r['environment.spl']:.1f} dB")
+        meta_parts = [p for p in [ts_str, conf_txt, " · ".join(env_bits)] if p]
+
+        det_url = str(r.get("detection_url", "") or "").strip()
+        if not det_url and r.get("source") == "Live_API" and pd.notna(r.get("id")):
+            det_url = f"https://app.birdweather.com/detections/{r['id']}"
+        clip_url = str(r.get("soundscape.url", "") or "").strip()
+        target_url = det_url if det_url.startswith("http") else (clip_url if clip_url.startswith("http") else "")
+        listen_btn = (
+            f'<a class="listen-btn" href="{html.escape(target_url)}" target="_blank" rel="noopener noreferrer">Spectrogram &#8599;</a>'
+            if target_url
+            else ""
+        )
+
+        items_html.append(
+            f"""
+            <div class="alert-row">
+              <div class="alert-main">
+                <div class="sp-name-wrap">
+                  <span class="sp-common">{common}</span>
+                  <span class="pill pill-priority">★ {tier}</span>
+                  <span class="pill {phase_cls}">{html.escape(phase_lbl)}</span>
+                </div>
+                <div class="sp-sub">{html.escape(" · ".join(meta_parts))}</div>
+              </div>
+              {listen_btn}
+            </div>
+            """
+        )
+
+    showing_note = f" (latest {max_rows} of {total_hits})" if total_hits > max_rows else ""
+    return f"""
+    <section class="card">
+      <div class="card-head">
+        <h2>Recent Watchlist &amp; SGCN Alerts{showing_note}</h2>
+        <span class="pill pill-priority">{badge}</span>
+      </div>
+      <div class="alert-list">
+        {''.join(items_html)}
+      </div>
+    </section>
+    """
+
+
 def export_plotly_dashboard(
     df: pd.DataFrame,
     env_df: pd.DataFrame,
     light_df: pd.DataFrame,
     station_name: str = "BirdWeather PUC",
+    station_id: Optional[Union[int, str]] = None,
     output_html: Union[str, Path] = OUTPUT_DIR / "puc_backyard_dashboard.html",
 ) -> None:
     """Generates a mobile-first responsive HTML dashboard with independent Plotly charts and Day/Night species cards."""
@@ -888,6 +979,34 @@ def export_plotly_dashboard(
             secondary_y=True,
         )
 
+    if not env_plot.empty and "environment.humidity" in env_plot.columns:
+        fig_weather.add_trace(
+            go.Scatter(
+                x=env_plot["timestamp"],
+                y=env_plot["environment.humidity"],
+                name="Humidity (%)",
+                mode="lines",
+                line={"color": "#0891b2", "width": 1.8, "dash": "dash"},
+                visible="legendonly",
+                hovertemplate="<b>Humidity</b><br>%{x|%b %d, %I:%M %p}<br>%{y:.1f}%<extra></extra>",
+            ),
+            secondary_y=True,
+        )
+
+    if not env_plot.empty and "environment.spl" in env_plot.columns:
+        fig_weather.add_trace(
+            go.Scatter(
+                x=env_plot["timestamp"],
+                y=env_plot["environment.spl"],
+                name="Noise (dB)",
+                mode="lines",
+                line={"color": "#9333ea", "width": 1.8, "dash": "dot"},
+                visible="legendonly",
+                hovertemplate="<b>Ambient Noise</b><br>%{x|%b %d, %I:%M %p}<br>%{y:.1f} dB<extra></extra>",
+            ),
+            secondary_y=True,
+        )
+
     hourly_rate = (
         work.groupby("hour")
         .agg(
@@ -957,19 +1076,39 @@ def export_plotly_dashboard(
 
     day_card_html = _render_species_card_html(day_df, "Daytime Species", is_night_panel=False)
     night_card_html = _render_species_card_html(night_df, "Night & Twilight Species", is_night_panel=True)
+    alerts_card_html = _render_priority_alerts_card_html(work, max_rows=10)
 
-    # KPI values across full telemetry window
+    # KPI values across full telemetry window (Blue ALAN restricted to Astronomical Night only)
     avg_temp_str = f"{env_df['temp_f'].mean():.1f} °F" if not env_df.empty and "temp_f" in env_df else "N/A"
     avg_press_str = f"{env_df['environment.pressure'].mean():.1f} mb" if not env_df.empty and "environment.pressure" in env_df else "N/A"
     avg_spl_str = f"{env_df['environment.spl'].mean():.1f} dB" if not env_df.empty and "environment.spl" in env_df else "N/A"
-    avg_alan_str = (
-        f"{light_df['blue_alan_ratio'].mean():.3f}"
-        if not light_df.empty and "blue_alan_ratio" in light_df and light_df["blue_alan_ratio"].notna().any()
-        else "N/A"
-    )
+
+    avg_alan_str = "N/A"
+    alan_sub = "Night (f1+f2+f3)/clear"
+    if not light_df.empty and "timestamp" in light_df.columns:
+        station_lat = float(work["coords.lat"].mean()) if "coords.lat" in work.columns else HOME_LAT
+        station_lon = float(work["coords.lon"].mean()) if "coords.lon" in work.columns else HOME_LON
+        obs = Observer(latitude=station_lat, longitude=station_lon)
+        night_mask = light_df["timestamp"].apply(lambda ts: float(solar_elevation(obs, ts.to_pydatetime())) < -18.0)
+        night_light = light_df[night_mask]
+        if not night_light.empty:
+            valid_night_alan = night_light["blue_alan_ratio"].dropna() if "blue_alan_ratio" in night_light else pd.Series(dtype=float)
+            if not valid_night_alan.empty:
+                avg_alan_str = f"{valid_night_alan.mean():.3f}"
+            else:
+                avg_alan_str = "Dark (0)"
+                alan_sub = "Night · clear = 0"
+
     night_cnt = int((work["solar_phase"] == "Astronomical Night").sum())
     twi_cnt = int((work["solar_phase"] == "Twilight").sum())
     updated_str = datetime.now(LOCAL_TZ).strftime("%b %d, %Y %I:%M %p %Z")
+    station_label_html = (
+        f'<a href="https://app.birdweather.com/stations/{html.escape(str(station_id))}" '
+        f'target="_blank" rel="noopener noreferrer" style="color:#0284c7;text-decoration:none;font-weight:700;">'
+        f'{html.escape(station_name)} &#8599;</a>'
+        if station_id is not None
+        else f"<b>{html.escape(station_name)}</b>"
+    )
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1169,6 +1308,44 @@ def export_plotly_dashboard(
     .pill-priority {{ background: #fae8ff; color: #86198f; }}
     .pill-night {{ background: #dbeafe; color: #1e3a8a; }}
     .pill-twi {{ background: #ede9fe; color: #5b21b6; }}
+    .pill-day {{ background: #fef3c7; color: #92400e; }}
+    .alert-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }}
+    .alert-row {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }}
+    .alert-main {{
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }}
+    .listen-btn {{
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: #0284c7;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }}
+    .listen-btn:hover {{
+      background: #0369a1;
+    }}
     .empty-note {{
       font-size: 0.84rem;
       color: #64748b;
@@ -1186,7 +1363,7 @@ def export_plotly_dashboard(
   <main class="page">
     <section class="dash-header">
       <div class="dash-title-row">
-        <span class="dash-meta">Station: <b>{html.escape(station_name)}</b> · Rolling 7-Day Telemetry · Updated {html.escape(updated_str)}</span>
+        <span class="dash-meta">Station: {station_label_html} · Rolling 7-Day Telemetry · Updated {html.escape(updated_str)}</span>
       </div>
       <div class="kpi-grid">
         <div class="kpi">
@@ -1215,9 +1392,9 @@ def export_plotly_dashboard(
           <div class="kpi-sub">Average SPL</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Blue ALAN</div>
+          <div class="kpi-label">Night Blue ALAN</div>
           <div class="kpi-val">{avg_alan_str}</div>
-          <div class="kpi-sub">(f1+f2+f3)/clear</div>
+          <div class="kpi-sub">{alan_sub}</div>
         </div>
       </div>
     </section>
@@ -1233,7 +1410,7 @@ def export_plotly_dashboard(
     <section class="card">
       <div class="card-head">
         <h2>Barometric Pressure &amp; Temperature vs. Detection Rate</h2>
-        <span class="pill pill-muted">Rolling 7-Day · 15-min Avg</span>
+        <span class="pill pill-muted">Rolling 7-Day · 15-min Avg · Tap legend for Humidity/Noise</span>
       </div>
       <div class="chart-wrap">{weather_div}</div>
     </section>
@@ -1242,6 +1419,8 @@ def export_plotly_dashboard(
       {day_card_html}
       {night_card_html}
     </div>
+
+    {alerts_card_html}
   </main>
 </body>
 </html>
@@ -1372,6 +1551,7 @@ if __name__ == "__main__":
         env_df=env_df,
         light_df=light_df,
         station_name=station_name,
+        station_id=station_id,
         output_html=OUTPUT_DIR / "puc_backyard_dashboard.html",
     )
     export_h3_folium_map(clean_df, OUTPUT_DIR / "puc_h3_telemetry_map.html")
