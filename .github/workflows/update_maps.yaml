@@ -2,12 +2,18 @@ name: Weekly Conservation Map Update
 
 on:
   schedule:
-    # Runs every Monday at 06:00 UTC
-    - cron: '0 6 * * 1'
+    # Runs every Monday at 06:23 UTC (12:23 AM CST / 1:23 AM CDT)
+    - cron: '23 6 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -35,4 +41,34 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add bexar_rolling_12mo.parquet map_richness_gaps.html map_conservation_threats.html
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Automated weekly sync [skip ci]" && git push)
+          git diff --staged --quiet || (git commit -m "Automated weekly sync [skip ci]" && git push)
+
+  deploy-pages:
+    needs: build-and-deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Stage static site bundle
+        run: |
+          mkdir -p _site
+          cp index.html map_richness_gaps.html map_conservation_threats.html _site/
+          cp -r output _site/output
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
