@@ -1,4 +1,5 @@
 import argparse
+import html
 import os
 import time
 from datetime import datetime, timedelta
@@ -645,6 +646,125 @@ def export_h3_folium_map(df: pd.DataFrame, output_html: Union[str, Path] = OUTPU
     print(f"Saved interactive H3 map to {output_path}")
 
 
+def _confidence_color(conf: float) -> str:
+    """Maps detection confidence (0.5–1.0) to a readable teal-emerald gradient hex."""
+    if pd.isna(conf):
+        return "#64748b"
+    if conf >= 0.90:
+        return "#16a34a"
+    if conf >= 0.80:
+        return "#0d9488"
+    if conf >= 0.70:
+        return "#0284c7"
+    return "#475569"
+
+
+def _render_species_card_html(subset: pd.DataFrame, title: str, is_night_panel: bool) -> str:
+    """Builds a responsive HTML species breakdown card with confidence bars and phase badges."""
+    count_badge = f"{len(subset)} detection{'s' if len(subset) != 1 else ''}"
+    if subset.empty:
+        empty_msg = (
+            "No nocturnal or twilight detections recorded in this window."
+            if is_night_panel
+            else "No daytime detections recorded in this window."
+        )
+        return f"""
+        <section class="card species-card">
+          <div class="card-head">
+            <h2>{html.escape(title)}</h2>
+            <span class="pill pill-muted">{count_badge}</span>
+          </div>
+          <p class="empty-note">{empty_msg}</p>
+        </section>
+        """
+
+    summary = (
+        subset.groupby("species.commonName", dropna=False)
+        .agg(
+            detections=("id", "count"),
+            sci_name=("sci_clean", "first"),
+            priority_tier=("priority_tier", "first"),
+            mean_conf=("confidence", "mean"),
+            min_conf=("confidence", "min"),
+            max_conf=("confidence", "max"),
+            nocmig=("solar_phase", lambda s: int((s == "Astronomical Night").sum())),
+            twilight=("solar_phase", lambda s: int((s == "Twilight").sum())),
+        )
+        .reset_index()
+        .sort_values(["detections", "mean_conf"], ascending=[False, False])
+    )
+    max_det = max(int(summary["detections"].max()), 1)
+
+    rows_html = []
+    for _, r in summary.iterrows():
+        common = html.escape(str(r["species.commonName"]))
+        sci = html.escape(str(r["sci_name"])) if r["sci_name"] else ""
+        tier = str(r["priority_tier"]).strip()
+        det = int(r["detections"])
+        pct = max(6, int(round((det / max_det) * 100)))
+        bar_color = _confidence_color(r["mean_conf"])
+
+        tier_badge = (
+            f'<span class="pill pill-priority">★ {html.escape(tier)}</span>'
+            if tier
+            else ""
+        )
+        phase_badges = ""
+        if is_night_panel:
+            if r["nocmig"] > 0:
+                phase_badges += f'<span class="pill pill-night">{int(r["nocmig"])} Night</span>'
+            if r["twilight"] > 0:
+                phase_badges += f'<span class="pill pill-twi">{int(r["twilight"])} Twi</span>'
+
+        conf_str = f"conf {r['mean_conf']:.2f}" if pd.notna(r["mean_conf"]) else "conf N/A"
+        conf_range = (
+            f" · range {r['min_conf']:.2f}–{r['max_conf']:.2f}"
+            if pd.notna(r["min_conf"]) and pd.notna(r["max_conf"]) and det > 1
+            else ""
+        )
+
+        rows_html.append(
+            f"""
+            <div class="sp-row">
+              <div class="sp-top">
+                <div class="sp-name-wrap">
+                  <span class="sp-common">{common}</span>
+                  {tier_badge}
+                </div>
+                <div class="sp-metrics">
+                  <span class="sp-count">{det}</span>
+                  <span class="sp-conf">{conf_str}</span>
+                  {phase_badges}
+                </div>
+              </div>
+              <div class="sp-sub"><i>{sci}</i>{conf_range}</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: {pct}%; background-color: {bar_color};"></div>
+              </div>
+            </div>
+            """
+        )
+
+    return f"""
+    <section class="card species-card">
+      <div class="card-head">
+        <h2>{html.escape(title)}</h2>
+        <span class="pill pill-muted">{count_badge}</span>
+      </div>
+      <div class="conf-legend">
+        <span>Bar color = Mean Confidence:</span>
+        <span><i style="background:#475569"></i>&lt;0.70</span>
+        <span><i style="background:#0284c7"></i>0.70+</span>
+        <span><i style="background:#0d9488"></i>0.80+</span>
+        <span><i style="background:#16a34a"></i>0.90+</span>
+      </div>
+      <div class="sp-list">
+        {''.join(rows_html)}
+      </div>
+    </section>
+    """
+
+
 def export_plotly_dashboard(
     df: pd.DataFrame,
     env_df: pd.DataFrame,
@@ -652,7 +772,7 @@ def export_plotly_dashboard(
     station_name: str = "BirdWeather PUC",
     output_html: Union[str, Path] = OUTPUT_DIR / "puc_backyard_dashboard.html",
 ) -> None:
-    """Generates an interactive 3-panel Plotly HTML dashboard with solar, light, weather, and species analytics."""
+    """Generates a mobile-first responsive HTML dashboard with independent Plotly charts and Day/Night species cards."""
     if df.empty:
         print("No detections available for Plotly dashboard.")
         return
@@ -681,26 +801,8 @@ def export_plotly_dashboard(
     day_df = work[work["solar_phase"] == "Day"]
     night_df = work[work["solar_phase"].isin(["Astronomical Night", "Twilight"])]
 
-    fig = make_subplots(
-        rows=4,
-        cols=1,
-        vertical_spacing=0.09,
-        row_heights=[0.27, 0.27, 0.23, 0.23],
-        specs=[
-            [{"secondary_y": True}],
-            [{"secondary_y": True}],
-            [{"secondary_y": False}],
-            [{"secondary_y": False}],
-        ],
-        subplot_titles=(
-            "Hourly Detections by Solar Phase (America/Chicago) & AS7341 Clear Light",
-            "Barometric Pressure (mb) & Temperature (°F) vs. Hourly Detection Rate",
-            f"Daytime Species ({len(day_df)} detections)",
-            f"Night & Twilight Species ({len(night_df)} detections)",
-        ),
-    )
-
-    # --- PANEL (a): Hourly detections colored by Day / Twilight / Astronomical Night + AS7341 Clear Light ---
+    # --- CHART 1: Hourly Detections by Solar Phase + AS7341 Clear Light ---
+    fig_activity = make_subplots(specs=[[{"secondary_y": True}]])
     phase_colors = {
         "Day": "#f59e0b",
         "Twilight": "#8b5cf6",
@@ -714,28 +816,26 @@ def export_plotly_dashboard(
     )
     for phase, color in phase_colors.items():
         counts = hourly_phase[phase] if phase in hourly_phase.columns else pd.Series(0, index=hourly_phase.index)
-        fig.add_trace(
+        fig_activity.add_trace(
             go.Bar(
                 x=hourly_phase.index,
                 y=counts,
                 name=phase,
                 marker_color=color,
-                opacity=0.88,
+                opacity=0.9,
                 hovertemplate=f"<b>{phase}</b><br>%{{x|%b %d, %I:%M %p}}<br>Detections: %{{y}}<extra></extra>",
             ),
-            row=1,
-            col=1,
             secondary_y=False,
         )
 
     if not light_plot.empty and "light.clear" in light_plot.columns:
         alan_vals = light_plot["blue_alan_ratio"] if "blue_alan_ratio" in light_plot.columns else pd.Series(np.nan, index=light_plot.index)
         alan_labels = ["N/A" if pd.isna(v) else f"{v:.3f}" for v in alan_vals]
-        fig.add_trace(
+        fig_activity.add_trace(
             go.Scatter(
                 x=light_plot["timestamp"],
                 y=light_plot["light.clear"],
-                name="AS7341 Clear Light",
+                name="AS7341 Clear",
                 mode="lines",
                 line={"color": "#06b6d4", "width": 2},
                 customdata=alan_labels,
@@ -744,43 +844,50 @@ def export_plotly_dashboard(
                     "Clear: %{y:.0f}<br>Blue ALAN Ratio: %{customdata}<extra></extra>"
                 ),
             ),
-            row=1,
-            col=1,
             secondary_y=True,
         )
 
-    # --- PANEL (b): Barometric Pressure & Temperature vs. Detection Rate ---
+    fig_activity.update_layout(
+        barmode="stack",
+        template="plotly_white",
+        autosize=True,
+        height=310,
+        margin={"l": 44, "r": 46, "t": 12, "b": 68},
+        font={"size": 11},
+        legend={"orientation": "h", "yanchor": "top", "y": -0.22, "xanchor": "center", "x": 0.5},
+    )
+    fig_activity.update_yaxes(title_text="Det / hr", title_standoff=6, secondary_y=False)
+    fig_activity.update_yaxes(title_text="Clear Light", title_standoff=6, secondary_y=True, showgrid=False)
+    fig_activity.update_xaxes(tickformat="%b %d\n%I %p")
+
+    # --- CHART 2: Barometric Pressure & Temperature vs. Hourly Detection Rate ---
+    fig_weather = make_subplots(specs=[[{"secondary_y": True}]])
     if not env_plot.empty and "environment.pressure" in env_plot.columns:
-        fig.add_trace(
+        fig_weather.add_trace(
             go.Scatter(
                 x=env_plot["timestamp"],
                 y=env_plot["environment.pressure"],
-                name="Barometric Pressure (mb)",
+                name="Pressure (mb)",
                 mode="lines",
                 line={"color": "#2563eb", "width": 2},
                 hovertemplate="<b>Pressure</b><br>%{x|%b %d, %I:%M %p}<br>%{y:.1f} mb<extra></extra>",
             ),
-            row=2,
-            col=1,
             secondary_y=False,
         )
 
     if not env_plot.empty and "temp_f" in env_plot.columns:
-        fig.add_trace(
+        fig_weather.add_trace(
             go.Scatter(
                 x=env_plot["timestamp"],
                 y=env_plot["temp_f"],
-                name="Temperature (°F)",
+                name="Temp (°F)",
                 mode="lines",
                 line={"color": "#ef4444", "width": 2},
                 hovertemplate="<b>Temperature</b><br>%{x|%b %d, %I:%M %p}<br>%{y:.1f} °F<extra></extra>",
             ),
-            row=2,
-            col=1,
             secondary_y=True,
         )
 
-    # Overlay hourly detection-rate bubbles on Panel (b)
     hourly_rate = (
         work.groupby("hour")
         .agg(
@@ -798,19 +905,19 @@ def export_plotly_dashboard(
             y_anchor = hourly_rate["detections"]
             use_secondary = False
         max_det = max(int(hourly_rate["detections"].max()), 1)
-        marker_sizes = 10 + (hourly_rate["detections"] / max_det) * 20
-        fig.add_trace(
+        marker_sizes = 10 + (hourly_rate["detections"] / max_det) * 16
+        fig_weather.add_trace(
             go.Scatter(
                 x=hourly_rate["hour"],
                 y=y_anchor,
-                name="Hourly Detection Rate",
+                name="Detections / hr",
                 mode="markers+text",
                 text=hourly_rate["detections"].astype(str),
                 textposition="top center",
                 marker={
                     "size": marker_sizes,
                     "color": "#0d9488",
-                    "opacity": 0.85,
+                    "opacity": 0.88,
                     "line": {"color": "#ffffff", "width": 1.5},
                 },
                 customdata=[
@@ -829,143 +936,29 @@ def export_plotly_dashboard(
                     "Noise: %{customdata[3]}<extra></extra>"
                 ),
             ),
-            row=2,
-            col=1,
             secondary_y=use_secondary,
         )
 
-    # --- PANELS (c) & (d): Full-width Day vs. Night & Twilight Species Breakdown ---
-    def _build_species_panel(subset: pd.DataFrame, row_idx: int, is_night_panel: bool, show_colorbar: bool) -> int:
-        if subset.empty:
-            empty_msg = (
-                "No nocturnal / twilight detections in this window"
-                if is_night_panel
-                else "No daytime detections in this window"
-            )
-            fig.add_trace(
-                go.Scatter(
-                    x=[0.5],
-                    y=[0.5],
-                    mode="text",
-                    text=[empty_msg],
-                    textfont={"size": 13, "color": "#64748b"},
-                    hoverinfo="skip",
-                    showlegend=False,
-                ),
-                row=row_idx,
-                col=1,
-            )
-            fig.update_xaxes(visible=False, range=[0, 1], row=row_idx, col=1)
-            fig.update_yaxes(visible=False, range=[0, 1], row=row_idx, col=1)
-            return 1
+    fig_weather.update_layout(
+        template="plotly_white",
+        autosize=True,
+        height=310,
+        margin={"l": 50, "r": 46, "t": 12, "b": 68},
+        font={"size": 11},
+        legend={"orientation": "h", "yanchor": "top", "y": -0.22, "xanchor": "center", "x": 0.5},
+    )
+    fig_weather.update_yaxes(title_text="Pressure (mb)", title_standoff=6, secondary_y=False)
+    fig_weather.update_yaxes(title_text="Temp (°F)", title_standoff=6, secondary_y=True, showgrid=False)
+    fig_weather.update_xaxes(tickformat="%b %d\n%I %p")
 
-        summary = (
-            subset.groupby("species.commonName", dropna=False)
-            .agg(
-                detections=("id", "count"),
-                sci_name=("sci_clean", "first"),
-                priority_tier=("priority_tier", "first"),
-                mean_conf=("confidence", "mean"),
-                min_conf=("confidence", "min"),
-                max_conf=("confidence", "max"),
-                nocmig=("solar_phase", lambda s: int((s == "Astronomical Night").sum())),
-                twilight=("solar_phase", lambda s: int((s == "Twilight").sum())),
-            )
-            .reset_index()
-            .sort_values(["detections", "mean_conf"], ascending=[True, True])
-        )
-        summary["label"] = summary.apply(
-            lambda r: f"★ [{r['priority_tier']}] {r['species.commonName']}"
-            if r["priority_tier"] != ""
-            else str(r["species.commonName"]),
-            axis=1,
-        )
+    plotly_cfg = {"responsive": True, "displaylogo": False}
+    activity_div = fig_activity.to_html(include_plotlyjs=False, full_html=False, config=plotly_cfg)
+    weather_div = fig_weather.to_html(include_plotlyjs=False, full_html=False, config=plotly_cfg)
 
-        def _format_bar_text(r) -> str:
-            base = (
-                f"{int(r['detections'])} (conf: {r['mean_conf']:.2f})"
-                if pd.notna(r["mean_conf"])
-                else f"{int(r['detections'])}"
-            )
-            if not is_night_panel:
-                return base
-            parts = []
-            if r["nocmig"] > 0:
-                parts.append(f"{int(r['nocmig'])} Night" if r["twilight"] > 0 else "Night")
-            if r["twilight"] > 0:
-                parts.append(f"{int(r['twilight'])} Twi" if r["nocmig"] > 0 else "Twilight")
-            return f"{base} · {', '.join(parts)}" if parts else base
+    day_card_html = _render_species_card_html(day_df, "Daytime Species", is_night_panel=False)
+    night_card_html = _render_species_card_html(night_df, "Night & Twilight Species", is_night_panel=True)
 
-        summary["bar_text"] = summary.apply(_format_bar_text, axis=1)
-
-        marker_cfg = {
-            "color": summary["mean_conf"].fillna(0.0),
-            "colorscale": "Viridis",
-            "cmin": 0.5,
-            "cmax": 1.0,
-            "showscale": show_colorbar,
-        }
-        if show_colorbar:
-            marker_cfg["colorbar"] = {
-                "title": "Conf",
-                "len": 0.20,
-                "y": 0.11 if row_idx == 4 else 0.36,
-                "thickness": 12,
-            }
-
-        hover_phase_line = (
-            "Astronomical Night: %{customdata[5]} | Twilight: %{customdata[4]}"
-            if is_night_panel
-            else "Solar Phase: Day"
-        )
-        fig.add_trace(
-            go.Bar(
-                x=summary["detections"],
-                y=summary["label"],
-                orientation="h",
-                name="Night/Twilight Species" if is_night_panel else "Daytime Species",
-                text=summary["bar_text"],
-                textposition="outside",
-                cliponaxis=False,
-                marker=marker_cfg,
-                customdata=np.stack(
-                    [
-                        summary["sci_name"],
-                        summary["mean_conf"].fillna(0.0),
-                        summary["min_conf"].fillna(0.0),
-                        summary["max_conf"].fillna(0.0),
-                        summary["twilight"],
-                        summary["nocmig"],
-                    ],
-                    axis=-1,
-                ),
-                hovertemplate=(
-                    "<b>%{y}</b> (<i>%{customdata[0]}</i>)<br>"
-                    "Detections: %{x}<br>"
-                    "Confidence: mean %{customdata[1]:.3f} (min %{customdata[2]:.3f} – max %{customdata[3]:.3f})<br>"
-                    f"{hover_phase_line}<extra></extra>"
-                ),
-                showlegend=False,
-            ),
-            row=row_idx,
-            col=1,
-        )
-        max_x = max(int(summary["detections"].max()), 1)
-        fig.update_xaxes(
-            title_text="Detections",
-            range=[0, max_x * 1.42],
-            dtick=1 if max_x <= 10 else None,
-            row=row_idx,
-            col=1,
-        )
-        fig.update_yaxes(automargin=True, row=row_idx, col=1)
-        return len(summary)
-
-    day_species_cnt = _build_species_panel(day_df, row_idx=3, is_night_panel=False, show_colorbar=night_df.empty)
-    night_species_cnt = _build_species_panel(night_df, row_idx=4, is_night_panel=True, show_colorbar=not night_df.empty)
-    total_species_rows = day_species_cnt + night_species_cnt
-
-    # KPI subtitle across full telemetry window (2 compact lines for mobile readability)
+    # KPI values across full telemetry window
     avg_temp_str = f"{env_df['temp_f'].mean():.1f} °F" if not env_df.empty and "temp_f" in env_df else "N/A"
     avg_press_str = f"{env_df['environment.pressure'].mean():.1f} mb" if not env_df.empty and "environment.pressure" in env_df else "N/A"
     avg_spl_str = f"{env_df['environment.spl'].mean():.1f} dB" if not env_df.empty and "environment.spl" in env_df else "N/A"
@@ -976,53 +969,283 @@ def export_plotly_dashboard(
     )
     night_cnt = int((work["solar_phase"] == "Astronomical Night").sum())
     twi_cnt = int((work["solar_phase"] == "Twilight").sum())
+    updated_str = datetime.now(LOCAL_TZ).strftime("%b %d, %Y %I:%M %p %Z")
 
-    subtitle_line1 = (
-        f"{station_name} · Detections: {len(work)} ({work['species.commonName'].nunique()} spp) | "
-        f"Day: {len(day_df)} · Twi: {twi_cnt} · Night: {night_cnt}"
-    )
-    subtitle_line2 = (
-        f"Avg Temp: {avg_temp_str} | Pressure: {avg_press_str} | "
-        f"Noise: {avg_spl_str} | Blue ALAN: {avg_alan_str}"
-    )
-
-    fig.update_layout(
-        title={
-            "text": f"<b>{PROJECT_BRAND}</b><br><sup>{subtitle_line1}<br>{subtitle_line2}</sup>",
-            "x": 0.02,
-            "xanchor": "left",
-        },
-        barmode="stack",
-        template="plotly_white",
-        autosize=True,
-        height=max(1220, 920 + total_species_rows * 34),
-        margin={"l": 56, "r": 72, "t": 125, "b": 48},
-        legend={"orientation": "h", "yanchor": "bottom", "y": 1.01, "xanchor": "left", "x": 0.0},
-    )
-
-    # Sync time axis between Panel (a) and Panel (b)
-    fig.update_xaxes(matches="x", row=2, col=1)
-    fig.update_yaxes(title_text="Detections / hr", row=1, col=1, secondary_y=False)
-    fig.update_yaxes(title_text="AS7341 Clear", row=1, col=1, secondary_y=True, showgrid=False)
-    fig.update_yaxes(title_text="Pressure (mb)", row=2, col=1, secondary_y=False)
-    fig.update_yaxes(title_text="Temp (°F)", row=2, col=1, secondary_y=True, showgrid=False)
-
-    html_doc = fig.to_html(
-        include_plotlyjs="cdn",
-        full_html=True,
-        config={"responsive": True, "displaylogo": False},
-    )
-    mobile_head = f"""<head>
+    html_doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{PROJECT_BRAND}</title>
+  <title>{html.escape(PROJECT_BRAND)}</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
-    html, body {{ margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: #ffffff; }}
-    .plotly-graph-div {{ width: 100% !important; }}
+    * {{ box-sizing: border-box; }}
+    html, body {{
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }}
+    .page {{
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }}
+    .dash-header {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }}
+    .dash-title-row {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 12px;
+    }}
+    .dash-title-row h1 {{
+      margin: 0;
+      font-size: clamp(1rem, 2.8vw, 1.3rem);
+      color: #0f172a;
+    }}
+    .dash-meta {{
+      font-size: 0.78rem;
+      color: #64748b;
+    }}
+    .kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+    }}
+    .kpi {{
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }}
+    .kpi-label {{
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }}
+    .kpi-val {{
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+    }}
+    .kpi-sub {{
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 1px;
+    }}
+    .card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }}
+    .card-head {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }}
+    .card h2 {{
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0f172a;
+    }}
+    .chart-wrap {{
+      width: 100%;
+      overflow: hidden;
+    }}
+    .plotly-graph-div {{
+      width: 100% !important;
+    }}
+    .species-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }}
+    .conf-legend {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-bottom: 10px;
+    }}
+    .conf-legend i {{
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 3px;
+      vertical-align: middle;
+    }}
+    .sp-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .sp-row {{
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }}
+    .sp-top {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }}
+    .sp-name-wrap {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }}
+    .sp-common {{
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #0f172a;
+    }}
+    .sp-metrics {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+    }}
+    .sp-count {{
+      font-weight: 700;
+      color: #0f172a;
+    }}
+    .sp-conf {{
+      color: #475569;
+    }}
+    .sp-sub {{
+      font-size: 0.74rem;
+      color: #64748b;
+    }}
+    .bar-track {{
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }}
+    .bar-fill {{
+      height: 100%;
+      border-radius: 999px;
+    }}
+    .pill {{
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }}
+    .pill-muted {{ background: #e2e8f0; color: #334155; }}
+    .pill-priority {{ background: #fae8ff; color: #86198f; }}
+    .pill-night {{ background: #dbeafe; color: #1e3a8a; }}
+    .pill-twi {{ background: #ede9fe; color: #5b21b6; }}
+    .empty-note {{
+      font-size: 0.84rem;
+      color: #64748b;
+      margin: 8px 0 4px;
+    }}
     @media (max-width: 768px) {{
+      .page {{ padding: 10px; gap: 10px; }}
+      .dash-header, .card {{ padding: 10px 12px; }}
+      .species-grid {{ grid-template-columns: 1fr; }}
       .modebar {{ display: none !important; }}
     }}
-  </style>"""
-    html_doc = html_doc.replace("<head>", mobile_head, 1)
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="dash-header">
+      <div class="dash-title-row">
+        <span class="dash-meta">Station: <b>{html.escape(station_name)}</b> · Rolling 7-Day Telemetry · Updated {html.escape(updated_str)}</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Detections</div>
+          <div class="kpi-val">{len(work)}</div>
+          <div class="kpi-sub">{work['species.commonName'].nunique()} species</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Solar Split</div>
+          <div class="kpi-val">{len(day_df)} / {twi_cnt} / {night_cnt}</div>
+          <div class="kpi-sub">Day · Twi · Night</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Avg Temp</div>
+          <div class="kpi-val">{avg_temp_str}</div>
+          <div class="kpi-sub">PUC Sensor</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pressure</div>
+          <div class="kpi-val">{avg_press_str}</div>
+          <div class="kpi-sub">Barometric</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Ambient Noise</div>
+          <div class="kpi-val">{avg_spl_str}</div>
+          <div class="kpi-sub">Average SPL</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Blue ALAN</div>
+          <div class="kpi-val">{avg_alan_str}</div>
+          <div class="kpi-sub">(f1+f2+f3)/clear</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Hourly Detections by Solar Phase &amp; AS7341 Clear Light</h2>
+        <span class="pill pill-muted">America/Chicago</span>
+      </div>
+      <div class="chart-wrap">{activity_div}</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Barometric Pressure &amp; Temperature vs. Detection Rate</h2>
+        <span class="pill pill-muted">Rolling 7-Day · 15-min Avg</span>
+      </div>
+      <div class="chart-wrap">{weather_div}</div>
+    </section>
+
+    <div class="species-grid">
+      {day_card_html}
+      {night_card_html}
+    </div>
+  </main>
+</body>
+</html>
+"""
     output_path.write_text(html_doc, encoding="utf-8")
     print(f"Saved interactive Plotly dashboard to {output_path}")
 

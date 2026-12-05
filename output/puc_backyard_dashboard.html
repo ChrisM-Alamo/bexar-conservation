@@ -1,20 +1,353 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project ALAMO — Alamo Landscape & Acoustic Monitoring Observatory</title>
+  <title>Project ALAMO — Alamo Landscape &amp; Acoustic Monitoring Observatory</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: #ffffff; }
-    .plotly-graph-div { width: 100% !important; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .dash-header {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .dash-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .dash-title-row h1 {
+      margin: 0;
+      font-size: clamp(1rem, 2.8vw, 1.3rem);
+      color: #0f172a;
+    }
+    .dash-meta {
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .kpi-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .kpi-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 1px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .chart-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+    .plotly-graph-div {
+      width: 100% !important;
+    }
+    .species-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .conf-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    .conf-legend i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+    .sp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sp-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sp-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .sp-name-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .sp-common {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .sp-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+    }
+    .sp-count {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .sp-conf {
+      color: #475569;
+    }
+    .sp-sub {
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .pill-muted { background: #e2e8f0; color: #334155; }
+    .pill-priority { background: #fae8ff; color: #86198f; }
+    .pill-night { background: #dbeafe; color: #1e3a8a; }
+    .pill-twi { background: #ede9fe; color: #5b21b6; }
+    .empty-note {
+      font-size: 0.84rem;
+      color: #64748b;
+      margin: 8px 0 4px;
+    }
     @media (max-width: 768px) {
+      .page { padding: 10px; gap: 10px; }
+      .dash-header, .card { padding: 10px 12px; }
+      .species-grid { grid-template-columns: 1fr; }
       .modebar { display: none !important; }
     }
   </style>
-    <meta charset="utf-8" />
-    <style>html, body {height: 100%;}</style>
 </head>
 <body>
-    <div style="height:1220px; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
-        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="e1c04b3e-9c22-4d0c-8029-7b070599cc00" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("e1c04b3e-9c22-4d0c-8029-7b070599cc00")) {                    Plotly.newPlot(                        "e1c04b3e-9c22-4d0c-8029-7b070599cc00",                        [{"hovertemplate":"\u003cb\u003eDay\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eDetections: %{y}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#f59e0b"},"name":"Day","opacity":0.88,"x":["2026-12-04T18:00:00-06:00","2026-12-04T19:00:00-06:00"],"y":{"dtype":"i1","bdata":"AAA="},"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003eTwilight\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eDetections: %{y}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#8b5cf6"},"name":"Twilight","opacity":0.88,"x":["2026-12-04T18:00:00-06:00","2026-12-04T19:00:00-06:00"],"y":{"dtype":"i1","bdata":"CwA="},"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003eAstronomical Night\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eDetections: %{y}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#1e3a8a"},"name":"Astronomical Night","opacity":0.88,"x":["2026-12-04T18:00:00-06:00","2026-12-04T19:00:00-06:00"],"y":{"dtype":"i1","bdata":"AAM="},"type":"bar","xaxis":"x","yaxis":"y"},{"customdata":["0.200","0.236","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA"],"hovertemplate":"\u003cb\u003eAS7341 Light\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eClear: %{y:.0f}\u003cbr\u003eBlue ALAN Ratio: %{customdata}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#06b6d4","width":2},"mode":"lines","name":"AS7341 Clear Light","x":["2026-12-04T17:15:00.000000","2026-12-04T17:30:00.000000","2026-12-04T17:45:00.000000","2026-12-04T18:00:00.000000","2026-12-04T18:15:00.000000","2026-12-04T18:30:00.000000","2026-12-04T18:45:00.000000","2026-12-04T19:00:00.000000","2026-12-04T19:15:00.000000","2026-12-04T19:30:00.000000","2026-12-04T19:45:00.000000","2026-12-04T20:00:00.000000","2026-12-04T20:15:00.000000","2026-12-04T20:30:00.000000","2026-12-04T20:45:00.000000"],"y":{"dtype":"f8","bdata":"AAAAAAAAJECe53me53kSQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},"type":"scatter","xaxis":"x","yaxis":"y2"},{"hovertemplate":"\u003cb\u003ePressure\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003e%{y:.1f} mb\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#2563eb","width":2},"mode":"lines","name":"Barometric Pressure (mb)","x":["2026-12-04T17:15:00.000000","2026-12-04T17:30:00.000000","2026-12-04T17:45:00.000000","2026-12-04T18:00:00.000000","2026-12-04T18:15:00.000000","2026-12-04T18:30:00.000000","2026-12-04T18:45:00.000000","2026-12-04T19:00:00.000000","2026-12-04T19:15:00.000000","2026-12-04T19:30:00.000000","2026-12-04T19:45:00.000000","2026-12-04T20:00:00.000000","2026-12-04T20:15:00.000000","2026-12-04T20:30:00.000000","2026-12-04T20:45:00.000000"],"y":{"dtype":"f8","bdata":"AAAAwMy2jkDoeZ6nILeOQFVVVbXjt45A6aKLjvoWj0DpoouO7r+PQDmO4xghv49AmpmZCS++j0BVVVVtVL6PQKOLLirJ0I9AAAAAMMDkj0Crqqqm\u002fuSPQFK4HqXb5Y9A05ve9JDmj0DkOI7D+dSPQJ7neb5pzo9A"},"type":"scatter","xaxis":"x2","yaxis":"y3"},{"hovertemplate":"\u003cb\u003eTemperature\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003e%{y:.1f} \u00b0F\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#ef4444","width":2},"mode":"lines","name":"Temperature (\u00b0F)","x":["2026-12-04T17:15:00.000000","2026-12-04T17:30:00.000000","2026-12-04T17:45:00.000000","2026-12-04T18:00:00.000000","2026-12-04T18:15:00.000000","2026-12-04T18:30:00.000000","2026-12-04T18:45:00.000000","2026-12-04T19:00:00.000000","2026-12-04T19:15:00.000000","2026-12-04T19:30:00.000000","2026-12-04T19:45:00.000000","2026-12-04T20:00:00.000000","2026-12-04T20:15:00.000000","2026-12-04T20:30:00.000000","2026-12-04T20:45:00.000000"],"y":{"dtype":"f8","bdata":"MzMz81MDVkDyFV95b7lVQFh8xd9DGFVAPCXI07bWVUCoBHmqzhZWQGdmZk5iGFZArkfhqFceVkAAAADGIPxVQJ8S5GXi6FVAplZqqZjXVUBlZmbhesJVQL+fGh8zsFVALql8IAeQVUAzMzM\u002fCm9VQAd1UAc+ZFVA"},"type":"scatter","xaxis":"x2","yaxis":"y4"},{"customdata":[[11,"88.0 \u00b0F","1001.3 mb","48.5 dB"],[3,"87.5 \u00b0F","1019.1 mb","48.4 dB"]],"hovertemplate":"\u003cb\u003eHourly Activity\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eDetections\u002fhr: %{customdata[0]}\u003cbr\u003eTemp: %{customdata[1]} | Pressure: %{customdata[2]}\u003cbr\u003eNoise: %{customdata[3]}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#0d9488","line":{"color":"#ffffff","width":1.5},"opacity":0.85,"size":{"dtype":"f8","bdata":"AAAAAAAAPkDooosuuuguQA=="}},"mode":"markers+text","name":"Hourly Detection Rate","text":["11","3"],"textposition":"top center","x":["2026-12-04T18:00:00.000000","2026-12-04T19:00:00.000000"],"y":{"dtype":"f8","bdata":"U4I8fX0CVkAAAADgT91VQA=="},"type":"scatter","xaxis":"x2","yaxis":"y4"},{"hoverinfo":"skip","mode":"text","showlegend":false,"text":["No daytime detections in this window"],"textfont":{"color":"#64748b","size":13},"x":[0.5],"y":[0.5],"type":"scatter","xaxis":"x3","yaxis":"y5"},{"cliponaxis":false,"customdata":[["Molossidae",0.63035,0.565,0.6957,1,1],["Tadarida brasiliensis",0.78902,0.7262,0.8328,4,1],["Vespertilionidae",0.8585,0.6715,0.9997,6,1]],"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e (\u003ci\u003e%{customdata[0]}\u003c\u002fi\u003e)\u003cbr\u003eDetections: %{x}\u003cbr\u003eConfidence: mean %{customdata[1]:.3f} (min %{customdata[2]:.3f} \u2013 max %{customdata[3]:.3f})\u003cbr\u003eAstronomical Night: %{customdata[5]} | Twilight: %{customdata[4]}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"cmax":1.0,"cmin":0.5,"color":{"dtype":"f8","bdata":"QBNhw9Mr5D86evzepj\u002fpP0a28\u002f3UeOs\u002f"},"colorbar":{"len":0.2,"thickness":12,"title":{"text":"Conf"},"y":0.11},"colorscale":[[0.0,"#440154"],[0.1111111111111111,"#482878"],[0.2222222222222222,"#3e4989"],[0.3333333333333333,"#31688e"],[0.4444444444444444,"#26828e"],[0.5555555555555556,"#1f9e89"],[0.6666666666666666,"#35b779"],[0.7777777777777778,"#6ece58"],[0.8888888888888888,"#b5de2b"],[1.0,"#fde725"]],"showscale":true},"name":"Night\u002fTwilight Species","orientation":"h","showlegend":false,"text":["2 (conf: 0.63) \u00b7 1 Night, 1 Twi","5 (conf: 0.79) \u00b7 1 Night, 4 Twi","7 (conf: 0.86) \u00b7 1 Night, 6 Twi"],"textposition":"outside","x":{"dtype":"i1","bdata":"AgUH"},"y":["Free-tailed Bats","\u2605 [Sentinel-Baseline] Mexican Free-tailed Bat","Vesper Bats"],"type":"bar","xaxis":"x4","yaxis":"y6"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.94]},"yaxis":{"anchor":"x","domain":[0.8029,1.0],"title":{"text":"Detections \u002f hr"}},"yaxis2":{"anchor":"x","overlaying":"y","side":"right","title":{"text":"AS7341 Clear"},"showgrid":false},"xaxis2":{"anchor":"y3","domain":[0.0,0.94],"matches":"x"},"yaxis3":{"anchor":"x2","domain":[0.5158,0.7129000000000001],"title":{"text":"Pressure (mb)"}},"yaxis4":{"anchor":"x2","overlaying":"y3","side":"right","title":{"text":"Temp (\u00b0F)"},"showgrid":false},"xaxis3":{"anchor":"y5","domain":[0.0,0.94],"visible":false,"range":[0,1]},"yaxis5":{"anchor":"x3","domain":[0.2579,0.4258],"visible":false,"range":[0,1]},"xaxis4":{"anchor":"y6","domain":[0.0,0.94],"title":{"text":"Detections"},"range":[0,9.94],"dtick":1},"yaxis6":{"anchor":"x4","domain":[0.0,0.1679],"automargin":true},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Hourly Detections by Solar Phase (America\u002fChicago) & AS7341 Clear Light","x":0.47,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Barometric Pressure (mb) & Temperature (\u00b0F) vs. Hourly Detection Rate","x":0.47,"xanchor":"center","xref":"paper","y":0.7129000000000001,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Daytime Species (0 detections)","x":0.47,"xanchor":"center","xref":"paper","y":0.4258,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Night & Twilight Species (14 detections)","x":0.47,"xanchor":"center","xref":"paper","y":0.1679,"yanchor":"bottom","yref":"paper"}],"title":{"text":"\u003cb\u003eProject ALAMO \u2014 Alamo Landscape & Acoustic Monitoring Observatory\u003c\u002fb\u003e\u003cbr\u003e\u003csup\u003ePUC-32630 \u00b7 Detections: 14 (3 spp) | Day: 0 \u00b7 Twi: 11 \u00b7 Night: 3\u003cbr\u003eAvg Temp: 87.0 \u00b0F | Pressure: 1011.8 mb | Noise: 49.0 dB | Blue ALAN: 0.233\u003c\u002fsup\u003e","x":0.02,"xanchor":"left"},"margin":{"l":56,"r":72,"t":125,"b":48},"legend":{"orientation":"h","yanchor":"bottom","y":1.01,"xanchor":"left","x":0.0},"barmode":"stack","autosize":true,"height":1220},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+  <main class="page">
+    <section class="dash-header">
+      <div class="dash-title-row">
+        <span class="dash-meta">Station: <b>PUC-32630</b> · Rolling 7-Day Telemetry · Updated Dec 04, 2026 09:13 PM CST</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Detections</div>
+          <div class="kpi-val">14</div>
+          <div class="kpi-sub">3 species</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Solar Split</div>
+          <div class="kpi-val">0 / 11 / 3</div>
+          <div class="kpi-sub">Day · Twi · Night</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Avg Temp</div>
+          <div class="kpi-val">86.9 °F</div>
+          <div class="kpi-sub">PUC Sensor</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pressure</div>
+          <div class="kpi-val">1012.1 mb</div>
+          <div class="kpi-sub">Barometric</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Ambient Noise</div>
+          <div class="kpi-val">48.8 dB</div>
+          <div class="kpi-sub">Average SPL</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Blue ALAN</div>
+          <div class="kpi-val">0.233</div>
+          <div class="kpi-sub">(f1+f2+f3)/clear</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Hourly Detections by Solar Phase &amp; AS7341 Clear Light</h2>
+        <span class="pill pill-muted">America/Chicago</span>
+      </div>
+      <div class="chart-wrap"><div style="height:310px; width:100%;">                            <div id="dbd04ef0-caba-432f-a246-4319535294c7" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("dbd04ef0-caba-432f-a246-4319535294c7")) {                    Plotly.newPlot(                        "dbd04ef0-caba-432f-a246-4319535294c7",                        [{"hovertemplate":"\u003cb\u003eDay\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eDetections: %{y}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#f59e0b"},"name":"Day","opacity":0.9,"x":["2026-12-04T18:00:00-06:00","2026-12-04T19:00:00-06:00"],"y":{"dtype":"i1","bdata":"AAA="},"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003eTwilight\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eDetections: %{y}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#8b5cf6"},"name":"Twilight","opacity":0.9,"x":["2026-12-04T18:00:00-06:00","2026-12-04T19:00:00-06:00"],"y":{"dtype":"i1","bdata":"CwA="},"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003eAstronomical Night\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eDetections: %{y}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#1e3a8a"},"name":"Astronomical Night","opacity":0.9,"x":["2026-12-04T18:00:00-06:00","2026-12-04T19:00:00-06:00"],"y":{"dtype":"i1","bdata":"AAM="},"type":"bar","xaxis":"x","yaxis":"y"},{"customdata":["0.200","0.236","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA","N\u002fA"],"hovertemplate":"\u003cb\u003eAS7341 Light\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eClear: %{y:.0f}\u003cbr\u003eBlue ALAN Ratio: %{customdata}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#06b6d4","width":2},"mode":"lines","name":"AS7341 Clear","x":["2026-12-04T17:15:00.000000","2026-12-04T17:30:00.000000","2026-12-04T17:45:00.000000","2026-12-04T18:00:00.000000","2026-12-04T18:15:00.000000","2026-12-04T18:30:00.000000","2026-12-04T18:45:00.000000","2026-12-04T19:00:00.000000","2026-12-04T19:15:00.000000","2026-12-04T19:30:00.000000","2026-12-04T19:45:00.000000","2026-12-04T20:00:00.000000","2026-12-04T20:15:00.000000","2026-12-04T20:30:00.000000","2026-12-04T20:45:00.000000","2026-12-04T21:00:00.000000"],"y":{"dtype":"f8","bdata":"AAAAAAAAJECe53me53kSQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},"type":"scatter","xaxis":"x","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.94],"tickformat":"%b %d\n%I %p"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Det \u002f hr","standoff":6}},"yaxis2":{"anchor":"x","overlaying":"y","side":"right","title":{"text":"Clear Light","standoff":6},"showgrid":false},"margin":{"l":44,"r":46,"t":12,"b":68},"font":{"size":11},"legend":{"orientation":"h","yanchor":"top","y":-0.22,"xanchor":"center","x":0.5},"barmode":"stack","autosize":true,"height":310},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Barometric Pressure &amp; Temperature vs. Detection Rate</h2>
+        <span class="pill pill-muted">Rolling 7-Day · 15-min Avg</span>
+      </div>
+      <div class="chart-wrap"><div style="height:310px; width:100%;">                            <div id="dd1ab316-ce2e-43a9-acb5-80c1794600a2" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("dd1ab316-ce2e-43a9-acb5-80c1794600a2")) {                    Plotly.newPlot(                        "dd1ab316-ce2e-43a9-acb5-80c1794600a2",                        [{"hovertemplate":"\u003cb\u003ePressure\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003e%{y:.1f} mb\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#2563eb","width":2},"mode":"lines","name":"Pressure (mb)","x":["2026-12-04T17:15:00.000000","2026-12-04T17:30:00.000000","2026-12-04T17:45:00.000000","2026-12-04T18:00:00.000000","2026-12-04T18:15:00.000000","2026-12-04T18:30:00.000000","2026-12-04T18:45:00.000000","2026-12-04T19:00:00.000000","2026-12-04T19:15:00.000000","2026-12-04T19:30:00.000000","2026-12-04T19:45:00.000000","2026-12-04T20:00:00.000000","2026-12-04T20:15:00.000000","2026-12-04T20:30:00.000000","2026-12-04T20:45:00.000000","2026-12-04T21:00:00.000000"],"y":{"dtype":"f8","bdata":"AAAAwMy2jkDoeZ6nILeOQFVVVbXjt45A6aKLjvoWj0DpoouO7r+PQDmO4xghv49AmpmZCS++j0BVVVVtVL6PQKOLLirJ0I9AAAAAMMDkj0Crqqqm\u002fuSPQFK4HqXb5Y9A05ve9JDmj0DkOI7D+dSPQJ7neb5pzo9AAAAA\u002fJfRj0A="},"type":"scatter","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003eTemperature\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003e%{y:.1f} \u00b0F\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#ef4444","width":2},"mode":"lines","name":"Temp (\u00b0F)","x":["2026-12-04T17:15:00.000000","2026-12-04T17:30:00.000000","2026-12-04T17:45:00.000000","2026-12-04T18:00:00.000000","2026-12-04T18:15:00.000000","2026-12-04T18:30:00.000000","2026-12-04T18:45:00.000000","2026-12-04T19:00:00.000000","2026-12-04T19:15:00.000000","2026-12-04T19:30:00.000000","2026-12-04T19:45:00.000000","2026-12-04T20:00:00.000000","2026-12-04T20:15:00.000000","2026-12-04T20:30:00.000000","2026-12-04T20:45:00.000000","2026-12-04T21:00:00.000000"],"y":{"dtype":"f8","bdata":"MzMz81MDVkDyFV95b7lVQFh8xd9DGFVAPCXI07bWVUCoBHmqzhZWQGdmZk5iGFZArkfhqFceVkAAAADGIPxVQJ8S5GXi6FVAplZqqZjXVUBlZmbhesJVQL+fGh8zsFVALql8IAeQVUAzMzM\u002fCm9VQAd1UAc+ZFVA\u002f\u002f9\u002f59BWVUA="},"type":"scatter","xaxis":"x","yaxis":"y2"},{"customdata":[[11,"88.0 \u00b0F","1001.3 mb","48.5 dB"],[3,"87.5 \u00b0F","1019.1 mb","48.4 dB"]],"hovertemplate":"\u003cb\u003eHourly Activity\u003c\u002fb\u003e\u003cbr\u003e%{x|%b %d, %I:%M %p}\u003cbr\u003eDetections\u002fhr: %{customdata[0]}\u003cbr\u003eTemp: %{customdata[1]} | Pressure: %{customdata[2]}\u003cbr\u003eNoise: %{customdata[3]}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#0d9488","line":{"color":"#ffffff","width":1.5},"opacity":0.88,"size":{"dtype":"f8","bdata":"AAAAAAAAOkC66KKLLrosQA=="}},"mode":"markers+text","name":"Detections \u002f hr","text":["11","3"],"textposition":"top center","x":["2026-12-04T18:00:00.000000","2026-12-04T19:00:00.000000"],"y":{"dtype":"f8","bdata":"U4I8fX0CVkAAAADgT91VQA=="},"type":"scatter","xaxis":"x","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.94],"tickformat":"%b %d\n%I %p"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Pressure (mb)","standoff":6}},"yaxis2":{"anchor":"x","overlaying":"y","side":"right","title":{"text":"Temp (\u00b0F)","standoff":6},"showgrid":false},"margin":{"l":50,"r":46,"t":12,"b":68},"font":{"size":11},"legend":{"orientation":"h","yanchor":"top","y":-0.22,"xanchor":"center","x":0.5},"autosize":true,"height":310},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+    </section>
+
+    <div class="species-grid">
+      
+        <section class="card species-card">
+          <div class="card-head">
+            <h2>Daytime Species</h2>
+            <span class="pill pill-muted">0 detections</span>
+          </div>
+          <p class="empty-note">No daytime detections recorded in this window.</p>
+        </section>
+        
+      
+    <section class="card species-card">
+      <div class="card-head">
+        <h2>Night &amp; Twilight Species</h2>
+        <span class="pill pill-muted">14 detections</span>
+      </div>
+      <div class="conf-legend">
+        <span>Bar color = Mean Confidence:</span>
+        <span><i style="background:#475569"></i>&lt;0.70</span>
+        <span><i style="background:#0284c7"></i>0.70+</span>
+        <span><i style="background:#0d9488"></i>0.80+</span>
+        <span><i style="background:#16a34a"></i>0.90+</span>
+      </div>
+      <div class="sp-list">
+        
+            <div class="sp-row">
+              <div class="sp-top">
+                <div class="sp-name-wrap">
+                  <span class="sp-common">Vesper Bats</span>
+                  
+                </div>
+                <div class="sp-metrics">
+                  <span class="sp-count">7</span>
+                  <span class="sp-conf">conf 0.86</span>
+                  <span class="pill pill-night">1 Night</span><span class="pill pill-twi">6 Twi</span>
+                </div>
+              </div>
+              <div class="sp-sub"><i>Vespertilionidae</i> · range 0.67–1.00</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 100%; background-color: #0d9488;"></div>
+              </div>
+            </div>
+            
+            <div class="sp-row">
+              <div class="sp-top">
+                <div class="sp-name-wrap">
+                  <span class="sp-common">Mexican Free-tailed Bat</span>
+                  <span class="pill pill-priority">★ Sentinel-Baseline</span>
+                </div>
+                <div class="sp-metrics">
+                  <span class="sp-count">5</span>
+                  <span class="sp-conf">conf 0.79</span>
+                  <span class="pill pill-night">1 Night</span><span class="pill pill-twi">4 Twi</span>
+                </div>
+              </div>
+              <div class="sp-sub"><i>Tadarida brasiliensis</i> · range 0.73–0.83</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 71%; background-color: #0284c7;"></div>
+              </div>
+            </div>
+            
+            <div class="sp-row">
+              <div class="sp-top">
+                <div class="sp-name-wrap">
+                  <span class="sp-common">Free-tailed Bats</span>
+                  
+                </div>
+                <div class="sp-metrics">
+                  <span class="sp-count">2</span>
+                  <span class="sp-conf">conf 0.63</span>
+                  <span class="pill pill-night">1 Night</span><span class="pill pill-twi">1 Twi</span>
+                </div>
+              </div>
+              <div class="sp-sub"><i>Molossidae</i> · range 0.56–0.70</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 29%; background-color: #475569;"></div>
+              </div>
+            </div>
+            
+      </div>
+    </section>
+    
+    </div>
+  </main>
 </body>
 </html>
