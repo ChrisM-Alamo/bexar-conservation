@@ -3,7 +3,7 @@ import re
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, Optional
 from zoneinfo import ZoneInfo
 
 import branca.colormap as cm
@@ -29,44 +29,80 @@ BEXAR_PLACE_ID = 49994
 H3_RESOLUTION = 8
 
 
-def load_watchlist_names(csv_path: Path, tier_filter: Optional[str] = None) -> List[str]:
-    """Loads whitespace-trimmed scientific names from an external CSV watchlist."""
+def load_watchlist_map(csv_path: Path, tier_filter: Optional[str] = None) -> Dict[str, str]:
+    """Loads a {scientific_name: common_name} lookup dict from an external CSV watchlist."""
     if not csv_path.exists():
         print(f"Warning: {csv_path.name} not found. Proceeding with an empty watchlist.")
-        return []
+        return {}
 
     wl = pd.read_csv(csv_path)
     if "scientific_name" not in wl.columns:
         print(f"Warning: {csv_path.name} missing 'scientific_name' column. Proceeding with an empty watchlist.")
-        return []
+        return {}
 
     if tier_filter and "priority_tier" in wl.columns:
         wl = wl[wl["priority_tier"].astype(str).str.contains(tier_filter, case=False, na=False)]
 
-    names = (
-        wl["scientific_name"]
-        .dropna()
-        .astype(str)
-        .str.strip()
-    )
-    names = [n for n in names.drop_duplicates().tolist() if n]
-    print(f"Loaded {len(names)} taxa from {csv_path.name}" + (f" (tier filter: {tier_filter})" if tier_filter else "") + ".")
-    return names
+    wl = wl.dropna(subset=["scientific_name"]).copy()
+    wl["scientific_name"] = wl["scientific_name"].astype(str).str.strip()
+    if "common_name" in wl.columns:
+        wl["common_name"] = wl["common_name"].fillna("").astype(str).str.strip()
+    else:
+        wl["common_name"] = ""
+
+    mapping: Dict[str, str] = {}
+    for _, row in wl.drop_duplicates(subset=["scientific_name"]).iterrows():
+        sci = row["scientific_name"]
+        if sci:
+            mapping[sci] = row["common_name"] or sci
+
+    print(f"Loaded {len(mapping)} taxa from {csv_path.name}" + (f" (tier filter: {tier_filter})" if tier_filter else "") + ".")
+    return mapping
 
 
-def match_watchlist_taxa(scientific_names: pd.Series, watchlist_taxa: List[str]) -> pd.Series:
-    """Matches exact species or genus-level prefixes safely against whitespace-trimmed scientific names."""
-    if not watchlist_taxa:
-        return pd.Series(False, index=scientific_names.index)
+def resolve_watchlist_common_names(scientific_names: pd.Series, watchlist_map: Dict[str, str]) -> pd.Series:
+    """Maps observed scientific names to approachable common names (supporting exact species & genus rows)."""
+    if not watchlist_map:
+        return pd.Series("", index=scientific_names.index, dtype="object")
+
+    # Sort longest scientific name first so exact species entries beat genus-level entries
+    compiled = [
+        (
+            sci,
+            common,
+            " " not in sci,
+            re.compile(rf"^{re.escape(sci)}(?:\s|$)", flags=re.IGNORECASE),
+        )
+        for sci, common in sorted(watchlist_map.items(), key=lambda kv: len(kv[0]), reverse=True)
+    ]
 
     cleaned = scientific_names.fillna("").astype(str).str.strip()
-    pattern = r"^(?:" + "|".join(re.escape(name) for name in watchlist_taxa) + r")(?:\s|$)"
-    return cleaned.str.contains(pattern, case=False, regex=True, na=False)
+    unique_lookup: Dict[str, str] = {}
+    for obs_name in cleaned.unique():
+        if not obs_name:
+            unique_lookup[obs_name] = ""
+            continue
+        matched_label = ""
+        for sci, common, is_genus, regex in compiled:
+            if regex.match(obs_name):
+                if is_genus:
+                    base_common = re.sub(r"\s*\(Genus\)\s*$", "", common, flags=re.IGNORECASE).strip() or sci
+                    matched_label = (
+                        f"{base_common} ({obs_name})"
+                        if obs_name.lower() != sci.lower()
+                        else base_common
+                    )
+                else:
+                    matched_label = common
+                break
+        unique_lookup[obs_name] = matched_label
+
+    return cleaned.map(unique_lookup).fillna("")
 
 
 def build_maps(skip_fetch: bool = False) -> None:
-    texas_invasives = load_watchlist_names(INVASIVE_WATCHLIST_CSV)
-    texas_sgcn = load_watchlist_names(PRIORITY_WATCHLIST_CSV, tier_filter="SGCN")
+    texas_invasives = load_watchlist_map(INVASIVE_WATCHLIST_CSV)
+    texas_sgcn = load_watchlist_map(PRIORITY_WATCHLIST_CSV, tier_filter="SGCN")
 
     # 1. Load Existing Buffer or Initialize Empty
     if DATA_FILE.exists():
@@ -141,8 +177,10 @@ def build_maps(skip_fetch: bool = False) -> None:
     # ---------------------------------------------------------
     # 4. Process H3 Grids & Generate Maps
     # ---------------------------------------------------------
-    df["is_invasive"] = match_watchlist_taxa(df["scientific_name"], texas_invasives)
-    df["is_sgcn"] = match_watchlist_taxa(df["scientific_name"], texas_sgcn)
+    df["invasive_name"] = resolve_watchlist_common_names(df["scientific_name"], texas_invasives)
+    df["sgcn_name"] = resolve_watchlist_common_names(df["scientific_name"], texas_sgcn)
+    df["is_invasive"] = df["invasive_name"] != ""
+    df["is_sgcn"] = df["sgcn_name"] != ""
     print(f"Matched {int(df['is_invasive'].sum()):,} invasive obs and {int(df['is_sgcn'].sum()):,} SGCN obs.")
 
     df["h3_cell"] = df.apply(lambda r: h3.latlng_to_cell(r["latitude"], r["longitude"], H3_RESOLUTION), axis=1)
@@ -154,12 +192,12 @@ def build_maps(skip_fetch: bool = False) -> None:
         sgcn_obs=("is_sgcn", "sum"),
     ).reset_index()
 
-    inv_richness = df[df["is_invasive"]].groupby("h3_cell")["scientific_name"].agg(
+    inv_richness = df[df["is_invasive"]].groupby("h3_cell")["invasive_name"].agg(
         invasive_richness="nunique",
         invasive_list=lambda names: ", ".join(sorted(names.unique())),
     ).reset_index()
 
-    sgcn_richness = df[df["is_sgcn"]].groupby("h3_cell")["scientific_name"].agg(
+    sgcn_richness = df[df["is_sgcn"]].groupby("h3_cell")["sgcn_name"].agg(
         sgcn_richness="nunique",
         sgcn_list=lambda names: ", ".join(sorted(names.unique())),
     ).reset_index()
