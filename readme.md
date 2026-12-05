@@ -50,4 +50,4 @@ Use the layer control panel in the **top-right corner** of each map to toggle vi
 
 ---
 
-*Curated by the Texas Master Naturalist community. For questions, suggestions, or to request custom species filters, open an issue in this repository.*
+*For questions, suggestions, or to request custom species filters, open an issue in this repository.*
