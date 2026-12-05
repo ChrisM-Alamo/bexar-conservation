@@ -53,3 +53,19 @@ Lithobates berlandieri,Rio Grande Leopard Frog,Amphibians,Sentinel-Baseline,Fiel
 Gryllus texensis,Texas Field Cricket,Insects,Sentinel-Baseline,Backyard / Field,Temperature-dependent chirp rate; nocturnal acoustic floor baseline
 Neoconocephalus triops,Broad-tipped Conehead,Insects,Sentinel-Baseline,Backyard / Field,Loud nocturnal katydid; track seasonal emergence & SPL noise floor
 Tibicen superbus,Superb Dog-day Cicada,Insects,Sentinel-Baseline,Backyard / Field,Summer daytime SPL masking driver; correlate with temp/solar channels
+Phrynosoma cornutum,Texas Horned Lizard,Reptiles,SGCN,iNaturalist / Field,State Threatened SGCN; harvester ant specialist impacted by fire ants & urbanization
+Eurycea,Edwards Plateau Spring Salamanders (Genus),Amphibians,SGCN,iNaturalist / Field,Endemic karst spring & aquifer salamanders sensitive to water quality & flow
+Sceloporus arenicolus,Dunes Sagebrush Lizard,Reptiles,SGCN,iNaturalist / Field,Endangered SGCN; specialized shinnery oak dune habitat indicator
+Gopherus berlandieri,Texas Tortoise,Reptiles,SGCN,iNaturalist / Field,State Threatened SGCN; South Texas thornscrub & grassland terrestrial tortoise
+Crotalus horridus,Timber Rattlesnake,Reptiles,SGCN,iNaturalist / Field,State Threatened SGCN; bottomland hardwoods and riparian woodland corridors
+Cicurina venii,Bracken Bat Cave Meshweaver,Arachnids,SGCN,iNaturalist / Field,Federally Endangered Bexar County karst cave-obligate spider
+Rhadine,Karst Ground Beetles (Genus),Insects,SGCN,iNaturalist / Field,Endangered Bexar County troglobitic karst cave beetles
+Batrisodes venyivi,Helotes Mold Beetle,Insects,SGCN,iNaturalist / Field,Federally Endangered Bexar County karst cave-obligate beetle
+Stygobromus,Edwards Aquifer Amphipods (Genus),Crustaceans,SGCN,iNaturalist / Field,Endemic subterranean Edwards Aquifer groundwater crustaceans
+Dionda diaboli,Devils River Minnow,Fish,SGCN,iNaturalist / Field,Federally Threatened SGCN; clear spring-fed karst stream specialist
+Campostoma anomalum,Central Stoneroller,Fish,SGCN,iNaturalist / Field,Riffle-dwelling native stream fish; indicator of clean gravel/cobble substrate
+Streptanthus brauntonii,Braunton's Jewelflower,Plants,SGCN,iNaturalist / Field,Rare limestone/chaparral mustard tracked in regional conservation overlays
+Batesimalva violacea,Violet Gaymallow,Plants,SGCN,iNaturalist / Field,Rare South-Central Texas native mallow of shaded canyon woodlands
+Strophostyles leiosperma,Slickseed Fuzzybean,Plants,SGCN,iNaturalist / Field,Native prairie/woodland edge legume tracked as SGCN flora
+Spigelia texana,Texas Pinkroot,Plants,SGCN,iNaturalist / Field,Texas endemic perennial herb of shaded calcareous woodlands and creek bottoms
+
