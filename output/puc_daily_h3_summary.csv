@@ -1,6 +1,6 @@
 date,h3_res8,total_detections,unique_species,day_det,twilight_det,nocmig_det,priority_alerts,temp_min_f,temp_max_f,temp_avg_f,humidity_avg_pct,pressure_avg_mb,eaqi_avg,tvoc_max,noise_avg_db,clear_light_avg,blue_alan_avg
-2026-12-06,88489c1703fffff,2,2,0,0,2,[Sentinel-Baseline] Mexican Free-tailed Bat (1),80.7,81.0,80.8,54.1,1010.1,37.5,0.3,43.4,0.0,
-2026-12-06,88489c171dfffff,5,3,0,0,5,[Sentinel-Baseline] Mexican Free-tailed Bat (1),79.7,80.7,80.3,54.4,1010.1,39.0,0.7,44.0,0.0,
+2026-12-06,88489c1703fffff,6,5,4,0,2,"[Range-Expansion] Common Ground Dove (2), [Sentinel-Baseline] Mexican Free-tailed Bat (1)",74.9,81.0,77.9,50.1,1013.1,29.2,0.5,48.6,84.5,0.361
+2026-12-06,88489c171dfffff,9,6,3,1,5,[Sentinel-Baseline] Mexican Free-tailed Bat (1),71.4,80.7,77.7,52.5,1012.0,33.3,0.7,46.0,51.4,0.358
 2026-12-05,88489c1703fffff,8,6,5,0,3,None,77.8,84.7,80.0,53.0,1014.4,50.0,0.5,47.0,19.5,0.172
 2026-12-05,88489c171dfffff,37,10,31,1,5,[Sentinel-Baseline] Mexican Free-tailed Bat (2),77.7,87.2,80.3,52.8,1014.2,49.5,0.6,49.0,37.6,0.193
 2026-12-04,88489c1703fffff,5,3,0,2,3,[Sentinel-Baseline] Mexican Free-tailed Bat (3),87.1,88.2,87.8,48.9,1017.8,267.0,0.1,47.9,0.0,
