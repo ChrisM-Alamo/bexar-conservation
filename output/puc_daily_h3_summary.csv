@@ -1,4 +1,6 @@
 date,h3_res8,total_detections,unique_species,day_det,twilight_det,nocmig_det,priority_alerts,temp_min_f,temp_max_f,temp_avg_f,humidity_avg_pct,pressure_avg_mb,eaqi_avg,tvoc_max,noise_avg_db,clear_light_avg,blue_alan_avg
+2026-12-09,88489c1703fffff,18,4,18,0,0,None,58.0,61.2,60.3,49.9,1024.2,25.0,0.6,45.6,90.5,0.292
+2026-12-09,88489c171dfffff,13,4,13,0,0,None,58.5,62.4,60.8,49.8,1024.1,23.5,0.7,46.3,94.7,0.258
 2026-12-08,88489c1703fffff,4,2,4,0,0,None,51.5,51.9,51.6,49.5,1025.3,21.2,0.6,51.3,15.5,0.205
 2026-12-08,88489c171dfffff,6,3,6,0,0,None,51.9,60.2,58.1,49.0,1019.6,20.8,0.6,47.1,96.2,0.299
 2026-12-07,88489c1703fffff,6,3,5,0,1,None,55.8,65.5,58.1,48.8,1026.1,20.0,0.7,52.5,84.2,0.345
