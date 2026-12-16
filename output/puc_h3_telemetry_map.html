@@ -24,7 +24,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_c465e95144c011d0ab954270262d9435 {
+                #map_ea217f477114524ff1c67e205f492a33 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -287,16 +287,16 @@
             ">Project ALAMO — Alamo Landscape & Acoustic Monitoring Observatory</div>
             
     
-            <div class="folium-map" id="map_c465e95144c011d0ab954270262d9435" ></div>
+            <div class="folium-map" id="map_ea217f477114524ff1c67e205f492a33" ></div>
         
 </body>
 <script>
     
     
-            var map_c465e95144c011d0ab954270262d9435 = L.map(
-                "map_c465e95144c011d0ab954270262d9435",
+            var map_ea217f477114524ff1c67e205f492a33 = L.map(
+                "map_ea217f477114524ff1c67e205f492a33",
                 {
-                    center: [29.434227739484403, -98.68545254002714],
+                    center: [29.434228940127387, -98.68545550955415],
                     crs: L.CRS.EPSG3857,
                     ...{
   "zoom": 12,
@@ -306,13 +306,13 @@
 
                 }
             );
-            L.control.scale().addTo(map_c465e95144c011d0ab954270262d9435);
+            L.control.scale().addTo(map_ea217f477114524ff1c67e205f492a33);
 
             
 
         
     
-            var tile_layer_de0b47b0905d3f687cfc9f976c22a5c2 = L.tileLayer(
+            var tile_layer_07a57e5e3a9ff7be50f8265f0b6e5948 = L.tileLayer(
                 "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}",
                 {
   "minZoom": 0,
@@ -329,17 +329,17 @@
             );
         
     
-            tile_layer_de0b47b0905d3f687cfc9f976c22a5c2.addTo(map_c465e95144c011d0ab954270262d9435);
+            tile_layer_07a57e5e3a9ff7be50f8265f0b6e5948.addTo(map_ea217f477114524ff1c67e205f492a33);
         
     
-        function geo_json_03d83f7515daae0a69ff343e80deb63a_styler(feature) {
+        function geo_json_6f51dceb4a82940ed38eca47b724c965_styler(feature) {
             switch(feature.id) {
                 default:
                     return {"color": "#ff00ff", "fillColor": "#ff00ff", "fillOpacity": 0.35, "weight": 2};
             }
         }
 
-        function geo_json_03d83f7515daae0a69ff343e80deb63a_onEachFeature(feature, layer) {
+        function geo_json_6f51dceb4a82940ed38eca47b724c965_onEachFeature(feature, layer) {
             (function propagate(parent){
                 if (typeof parent.eachLayer !== "function") {return;}
                 parent.eachLayer(function (child) {
@@ -351,35 +351,35 @@
             layer.on({
             });
         };
-        var geo_json_03d83f7515daae0a69ff343e80deb63a = L.geoJson(null, {
-                onEachFeature: geo_json_03d83f7515daae0a69ff343e80deb63a_onEachFeature,
+        var geo_json_6f51dceb4a82940ed38eca47b724c965 = L.geoJson(null, {
+                onEachFeature: geo_json_6f51dceb4a82940ed38eca47b724c965_onEachFeature,
             
-                style: geo_json_03d83f7515daae0a69ff343e80deb63a_styler,
+                style: geo_json_6f51dceb4a82940ed38eca47b724c965_styler,
             ...{
 }
         });
 
-        function geo_json_03d83f7515daae0a69ff343e80deb63a_add (data) {
-            geo_json_03d83f7515daae0a69ff343e80deb63a
+        function geo_json_6f51dceb4a82940ed38eca47b724c965_add (data) {
+            geo_json_6f51dceb4a82940ed38eca47b724c965
                 .addData(data);
         }
-            geo_json_03d83f7515daae0a69ff343e80deb63a_add({"features": [{"geometry": {"coordinates": [[[-98.67996157238302, 29.42928187079447], [-98.67505912807592, 29.432088491303457], [-98.67542769300161, 29.437250405588586], [-98.68069916102858, 29.439605799830883], [-98.68560191131061, 29.436799081550976], [-98.68523288758861, 29.431637066816094], [-98.67996157238302, 29.42928187079447]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_6f51dceb4a82940ed38eca47b724c965_add({"features": [{"geometry": {"coordinates": [[[-98.67996157238302, 29.42928187079447], [-98.67505912807592, 29.432088491303457], [-98.67542769300161, 29.437250405588586], [-98.68069916102858, 29.439605799830883], [-98.68560191131061, 29.436799081550976], [-98.68523288758861, 29.431637066816094], [-98.67996157238302, 29.42928187079447]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_03d83f7515daae0a69ff343e80deb63a.bindTooltip(
+            geo_json_6f51dceb4a82940ed38eca47b724c965.bindTooltip(
                 `<div>
                      
         <div style="font-family: sans-serif; font-size: 12px; min-width: 245px;">
             <b>H3 Res 8:</b> 88489c1703fffff<br>
-            <b>Detections:</b> 298 | <b>Species:</b> 16<br>
-            <b>Solar Split:</b> Day 296 | Twilight 0 | Night 2<br>
-            <b>Avg Temp:</b> 63.1 °F | <b>Pressure:</b> 1022.5 mb<br>
-            <b>Ambient Noise:</b> 48.0 dB | <b>Blue ALAN:</b> 0.340<br>
+            <b>Detections:</b> 300 | <b>Species:</b> 16<br>
+            <b>Solar Split:</b> Day 298 | Twilight 0 | Night 2<br>
+            <b>Avg Temp:</b> 63.0 °F | <b>Pressure:</b> 1022.5 mb<br>
+            <b>Ambient Noise:</b> 47.9 dB | <b>Blue ALAN:</b> 0.339<br>
             <hr style="margin: 4px 0;">
             <b>Watchlist / SGCN Alerts:</b><br><b>★ [Sentinel-Baseline] Mexican Free-tailed Bat</b> (1)<br>
             <hr style="margin: 4px 0;">
-            <b>Top Species:</b><br>• Yellow-rumped Warbler (154)<br>• Orange-crowned Warbler (55)<br>• Ruby-crowned Kinglet (45)<br>• Eastern Phoebe (9)<br>• Ladder-backed Woodpecker (8)<br>• House Sparrow (8)<br>• Carolina Chickadee (7)<br>• Red-shouldered Hawk (4)
+            <b>Top Species:</b><br>• Yellow-rumped Warbler (156)<br>• Orange-crowned Warbler (55)<br>• Ruby-crowned Kinglet (45)<br>• Eastern Phoebe (9)<br>• Ladder-backed Woodpecker (8)<br>• House Sparrow (8)<br>• Carolina Chickadee (7)<br>• Red-shouldered Hawk (4)
         </div>
         
                  </div>`,
@@ -389,34 +389,34 @@
             );
         
     
-        var popup_b93fbcc9d6f3eddb170fed835885c7e9 = L.popup({
+        var popup_a44b7fd1395441b2432855658712c495 = L.popup({
   "maxWidth": 280,
 });
 
         
             
-                var html_83070c881d497d74d45d3066110c5d13 = $(`<div id="html_83070c881d497d74d45d3066110c5d13" style="width: 100.0%; height: 100.0%;">         <div style="font-family: sans-serif; font-size: 12px; min-width: 245px;">             <b>H3 Res 8:</b> 88489c1703fffff<br>             <b>Detections:</b> 298 | <b>Species:</b> 16<br>             <b>Solar Split:</b> Day 296 | Twilight 0 | Night 2<br>             <b>Avg Temp:</b> 63.1 °F | <b>Pressure:</b> 1022.5 mb<br>             <b>Ambient Noise:</b> 48.0 dB | <b>Blue ALAN:</b> 0.340<br>             <hr style="margin: 4px 0;">             <b>Watchlist / SGCN Alerts:</b><br><b>★ [Sentinel-Baseline] Mexican Free-tailed Bat</b> (1)<br>             <hr style="margin: 4px 0;">             <b>Top Species:</b><br>• Yellow-rumped Warbler (154)<br>• Orange-crowned Warbler (55)<br>• Ruby-crowned Kinglet (45)<br>• Eastern Phoebe (9)<br>• Ladder-backed Woodpecker (8)<br>• House Sparrow (8)<br>• Carolina Chickadee (7)<br>• Red-shouldered Hawk (4)         </div>         </div>`)[0];
-                popup_b93fbcc9d6f3eddb170fed835885c7e9.setContent(html_83070c881d497d74d45d3066110c5d13);
+                var html_aaf67635fbd017127f917e3468a9f2b3 = $(`<div id="html_aaf67635fbd017127f917e3468a9f2b3" style="width: 100.0%; height: 100.0%;">         <div style="font-family: sans-serif; font-size: 12px; min-width: 245px;">             <b>H3 Res 8:</b> 88489c1703fffff<br>             <b>Detections:</b> 300 | <b>Species:</b> 16<br>             <b>Solar Split:</b> Day 298 | Twilight 0 | Night 2<br>             <b>Avg Temp:</b> 63.0 °F | <b>Pressure:</b> 1022.5 mb<br>             <b>Ambient Noise:</b> 47.9 dB | <b>Blue ALAN:</b> 0.339<br>             <hr style="margin: 4px 0;">             <b>Watchlist / SGCN Alerts:</b><br><b>★ [Sentinel-Baseline] Mexican Free-tailed Bat</b> (1)<br>             <hr style="margin: 4px 0;">             <b>Top Species:</b><br>• Yellow-rumped Warbler (156)<br>• Orange-crowned Warbler (55)<br>• Ruby-crowned Kinglet (45)<br>• Eastern Phoebe (9)<br>• Ladder-backed Woodpecker (8)<br>• House Sparrow (8)<br>• Carolina Chickadee (7)<br>• Red-shouldered Hawk (4)         </div>         </div>`)[0];
+                popup_a44b7fd1395441b2432855658712c495.setContent(html_aaf67635fbd017127f917e3468a9f2b3);
             
         
 
-        geo_json_03d83f7515daae0a69ff343e80deb63a.bindPopup(popup_b93fbcc9d6f3eddb170fed835885c7e9)
+        geo_json_6f51dceb4a82940ed38eca47b724c965.bindPopup(popup_a44b7fd1395441b2432855658712c495)
         ;
 
         
     
     
-            geo_json_03d83f7515daae0a69ff343e80deb63a.addTo(map_c465e95144c011d0ab954270262d9435);
+            geo_json_6f51dceb4a82940ed38eca47b724c965.addTo(map_ea217f477114524ff1c67e205f492a33);
         
     
-        function geo_json_be093f15ff17595ffedfc84e600c90e4_styler(feature) {
+        function geo_json_11ab10356f811f40057acfd0aec26dd4_styler(feature) {
             switch(feature.id) {
                 default:
                     return {"color": "#ff00ff", "fillColor": "#ff00ff", "fillOpacity": 0.35, "weight": 2};
             }
         }
 
-        function geo_json_be093f15ff17595ffedfc84e600c90e4_onEachFeature(feature, layer) {
+        function geo_json_11ab10356f811f40057acfd0aec26dd4_onEachFeature(feature, layer) {
             (function propagate(parent){
                 if (typeof parent.eachLayer !== "function") {return;}
                 parent.eachLayer(function (child) {
@@ -428,35 +428,35 @@
             layer.on({
             });
         };
-        var geo_json_be093f15ff17595ffedfc84e600c90e4 = L.geoJson(null, {
-                onEachFeature: geo_json_be093f15ff17595ffedfc84e600c90e4_onEachFeature,
+        var geo_json_11ab10356f811f40057acfd0aec26dd4 = L.geoJson(null, {
+                onEachFeature: geo_json_11ab10356f811f40057acfd0aec26dd4_onEachFeature,
             
-                style: geo_json_be093f15ff17595ffedfc84e600c90e4_styler,
+                style: geo_json_11ab10356f811f40057acfd0aec26dd4_styler,
             ...{
 }
         });
 
-        function geo_json_be093f15ff17595ffedfc84e600c90e4_add (data) {
-            geo_json_be093f15ff17595ffedfc84e600c90e4
+        function geo_json_11ab10356f811f40057acfd0aec26dd4_add (data) {
+            geo_json_11ab10356f811f40057acfd0aec26dd4
                 .addData(data);
         }
-            geo_json_be093f15ff17595ffedfc84e600c90e4_add({"features": [{"geometry": {"coordinates": [[[-98.69013530467777, 29.428829998561252], [-98.68523288758861, 29.431637066816094], [-98.68560191131061, 29.436799081550976], [-98.69087381092885, 29.439154128348434], [-98.6957765338146, 29.436346962235714], [-98.6954070512834, 29.43118484719981], [-98.69013530467777, 29.428829998561252]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_11ab10356f811f40057acfd0aec26dd4_add({"features": [{"geometry": {"coordinates": [[[-98.69013530467777, 29.428829998561252], [-98.68523288758861, 29.431637066816094], [-98.68560191131061, 29.436799081550976], [-98.69087381092885, 29.439154128348434], [-98.6957765338146, 29.436346962235714], [-98.6954070512834, 29.43118484719981], [-98.69013530467777, 29.428829998561252]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_be093f15ff17595ffedfc84e600c90e4.bindTooltip(
+            geo_json_11ab10356f811f40057acfd0aec26dd4.bindTooltip(
                 `<div>
                      
         <div style="font-family: sans-serif; font-size: 12px; min-width: 245px;">
             <b>H3 Res 8:</b> 88489c171dfffff<br>
-            <b>Detections:</b> 439 | <b>Species:</b> 17<br>
-            <b>Solar Split:</b> Day 422 | Twilight 9 | Night 8<br>
-            <b>Avg Temp:</b> 57.8 °F | <b>Pressure:</b> 1019.6 mb<br>
-            <b>Ambient Noise:</b> 48.7 dB | <b>Blue ALAN:</b> 0.312<br>
+            <b>Detections:</b> 485 | <b>Species:</b> 17<br>
+            <b>Solar Split:</b> Day 468 | Twilight 9 | Night 8<br>
+            <b>Avg Temp:</b> 56.5 °F | <b>Pressure:</b> 1019.7 mb<br>
+            <b>Ambient Noise:</b> 48.6 dB | <b>Blue ALAN:</b> 0.309<br>
             <hr style="margin: 4px 0;">
             <b>Watchlist / SGCN Alerts:</b><br><b>★ [Sentinel-Baseline] Mexican Free-tailed Bat</b> (3)<br>
             <hr style="margin: 4px 0;">
-            <b>Top Species:</b><br>• Yellow-rumped Warbler (290)<br>• Ruby-crowned Kinglet (51)<br>• Red-shouldered Hawk (19)<br>• Orange-crowned Warbler (17)<br>• Eastern Phoebe (13)<br>• Cooper's Hawk (13)<br>• Ladder-backed Woodpecker (8)<br>• House Sparrow (7)
+            <b>Top Species:</b><br>• Yellow-rumped Warbler (316)<br>• Ruby-crowned Kinglet (55)<br>• Orange-crowned Warbler (35)<br>• Red-shouldered Hawk (17)<br>• Eastern Phoebe (13)<br>• Cooper's Hawk (13)<br>• Ladder-backed Woodpecker (8)<br>• House Sparrow (7)
         </div>
         
                  </div>`,
@@ -466,24 +466,24 @@
             );
         
     
-        var popup_7eabc8e049327f8de6c524fd6a45147e = L.popup({
+        var popup_90ced3ceda2deda36424fe77d3e2830c = L.popup({
   "maxWidth": 280,
 });
 
         
             
-                var html_d23bc33e377d08fdbc2421354ea08a61 = $(`<div id="html_d23bc33e377d08fdbc2421354ea08a61" style="width: 100.0%; height: 100.0%;">         <div style="font-family: sans-serif; font-size: 12px; min-width: 245px;">             <b>H3 Res 8:</b> 88489c171dfffff<br>             <b>Detections:</b> 439 | <b>Species:</b> 17<br>             <b>Solar Split:</b> Day 422 | Twilight 9 | Night 8<br>             <b>Avg Temp:</b> 57.8 °F | <b>Pressure:</b> 1019.6 mb<br>             <b>Ambient Noise:</b> 48.7 dB | <b>Blue ALAN:</b> 0.312<br>             <hr style="margin: 4px 0;">             <b>Watchlist / SGCN Alerts:</b><br><b>★ [Sentinel-Baseline] Mexican Free-tailed Bat</b> (3)<br>             <hr style="margin: 4px 0;">             <b>Top Species:</b><br>• Yellow-rumped Warbler (290)<br>• Ruby-crowned Kinglet (51)<br>• Red-shouldered Hawk (19)<br>• Orange-crowned Warbler (17)<br>• Eastern Phoebe (13)<br>• Cooper's Hawk (13)<br>• Ladder-backed Woodpecker (8)<br>• House Sparrow (7)         </div>         </div>`)[0];
-                popup_7eabc8e049327f8de6c524fd6a45147e.setContent(html_d23bc33e377d08fdbc2421354ea08a61);
+                var html_0c9bb080ccdca8973f2e06726d5f35d2 = $(`<div id="html_0c9bb080ccdca8973f2e06726d5f35d2" style="width: 100.0%; height: 100.0%;">         <div style="font-family: sans-serif; font-size: 12px; min-width: 245px;">             <b>H3 Res 8:</b> 88489c171dfffff<br>             <b>Detections:</b> 485 | <b>Species:</b> 17<br>             <b>Solar Split:</b> Day 468 | Twilight 9 | Night 8<br>             <b>Avg Temp:</b> 56.5 °F | <b>Pressure:</b> 1019.7 mb<br>             <b>Ambient Noise:</b> 48.6 dB | <b>Blue ALAN:</b> 0.309<br>             <hr style="margin: 4px 0;">             <b>Watchlist / SGCN Alerts:</b><br><b>★ [Sentinel-Baseline] Mexican Free-tailed Bat</b> (3)<br>             <hr style="margin: 4px 0;">             <b>Top Species:</b><br>• Yellow-rumped Warbler (316)<br>• Ruby-crowned Kinglet (55)<br>• Orange-crowned Warbler (35)<br>• Red-shouldered Hawk (17)<br>• Eastern Phoebe (13)<br>• Cooper's Hawk (13)<br>• Ladder-backed Woodpecker (8)<br>• House Sparrow (7)         </div>         </div>`)[0];
+                popup_90ced3ceda2deda36424fe77d3e2830c.setContent(html_0c9bb080ccdca8973f2e06726d5f35d2);
             
         
 
-        geo_json_be093f15ff17595ffedfc84e600c90e4.bindPopup(popup_7eabc8e049327f8de6c524fd6a45147e)
+        geo_json_11ab10356f811f40057acfd0aec26dd4.bindPopup(popup_90ced3ceda2deda36424fe77d3e2830c)
         ;
 
         
     
     
-            geo_json_be093f15ff17595ffedfc84e600c90e4.addTo(map_c465e95144c011d0ab954270262d9435);
+            geo_json_11ab10356f811f40057acfd0aec26dd4.addTo(map_ea217f477114524ff1c67e205f492a33);
         
 </script>
 </html>
