@@ -1,4 +1,6 @@
 date,h3_res8,total_detections,unique_species,day_det,twilight_det,nocmig_det,priority_alerts,temp_min_f,temp_max_f,temp_avg_f,humidity_avg_pct,pressure_avg_mb,eaqi_avg,tvoc_max,noise_avg_db,clear_light_avg,blue_alan_avg
+2026-12-25,88489c1703fffff,30,4,30,0,0,None,42.9,51.4,47.4,44.2,1029.8,10.0,0.5,43.5,88.3,0.343
+2026-12-25,88489c171dfffff,49,6,46,3,0,None,41.2,61.3,46.6,44.3,1029.2,11.4,0.5,44.1,67.5,0.286
 2026-12-24,88489c1703fffff,41,5,41,0,0,None,40.6,59.2,44.2,47.9,1027.1,19.3,0.6,46.2,68.0,0.253
 2026-12-24,88489c171dfffff,62,4,62,0,0,None,40.8,58.5,44.5,47.9,1026.9,19.2,0.6,47.9,76.2,0.317
 2026-12-23,88489c1703fffff,23,3,22,0,1,[Sentinel-Baseline] Mexican Free-tailed Bat (1),56.4,65.5,57.0,50.4,1010.7,25.0,0.2,50.7,18.8,0.234
@@ -11,5 +13,5 @@ date,h3_res8,total_detections,unique_species,day_det,twilight_det,nocmig_det,pri
 2026-12-20,88489c171dfffff,43,6,41,1,1,[Sentinel-Baseline] Mexican Free-tailed Bat (1),60.0,69.5,65.0,40.1,1017.7,5.2,0.4,44.3,55.4,0.288
 2026-12-19,88489c1703fffff,45,4,45,0,0,None,47.6,68.6,53.0,39.8,1023.3,5.9,0.4,49.5,83.0,0.33
 2026-12-19,88489c171dfffff,116,8,116,0,0,None,47.6,69.0,55.5,39.4,1022.5,6.6,0.5,49.2,81.5,0.33
-2026-12-18,88489c1703fffff,49,4,48,0,1,[Sentinel-Baseline] Mexican Free-tailed Bat (1),52.1,71.4,59.6,41.4,1021.7,5.0,0.4,49.2,116.9,0.341
-2026-12-18,88489c171dfffff,95,9,93,0,2,[Sentinel-Baseline] Mexican Free-tailed Bat (1),49.9,71.6,61.6,41.2,1021.2,5.0,0.4,46.7,122.7,0.342
+2026-12-18,88489c1703fffff,3,3,2,0,1,[Sentinel-Baseline] Mexican Free-tailed Bat (1),65.0,71.4,68.4,40.4,1021.0,5.0,0.4,46.9,69.7,0.354
+2026-12-18,88489c171dfffff,31,7,29,0,2,[Sentinel-Baseline] Mexican Free-tailed Bat (1),61.3,71.6,70.0,40.7,1018.5,5.0,0.4,46.8,101.0,0.359
