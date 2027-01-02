@@ -1,6 +1,8 @@
 date,h3_res8,total_detections,unique_species,day_det,twilight_det,nocmig_det,priority_alerts,temp_min_f,temp_max_f,temp_avg_f,humidity_avg_pct,pressure_avg_mb,eaqi_avg,tvoc_max,noise_avg_db,clear_light_avg,blue_alan_avg
-2027-01-01,88489c1703fffff,60,11,58,0,2,[Sentinel-Baseline] Mexican Free-tailed Bat (1),69.2,80.2,70.9,46.9,1021.7,15.0,0.3,48.6,41.5,0.24
-2027-01-01,88489c171dfffff,46,12,37,4,5,"[Sentinel-Baseline] Mexican Free-tailed Bat (1), [Range-Expansion] Northern Yellow Bat (1)",69.1,81.9,71.3,46.6,1020.7,14.9,0.4,48.1,33.7,0.26
+2027-01-02,88489c1703fffff,6,3,0,0,6,[Sentinel-Baseline] Mexican Free-tailed Bat (2),74.1,74.6,74.4,48.9,1021.3,20.0,0.4,43.6,0.0,
+2027-01-02,88489c171dfffff,2,2,0,0,2,[Sentinel-Baseline] Mexican Free-tailed Bat (1),74.2,74.8,74.5,48.8,1019.0,20.0,0.3,43.4,0.0,
+2027-01-01,88489c1703fffff,62,11,60,0,2,[Sentinel-Baseline] Mexican Free-tailed Bat (1),69.2,82.6,71.3,46.8,1021.6,15.0,0.4,48.5,41.0,0.242
+2027-01-01,88489c171dfffff,58,15,40,6,12,"[Sentinel-Baseline] Mexican Free-tailed Bat (2), [Range-Expansion] Northern Yellow Bat (2), [Sentinel-Baseline] Evening Bat (1)",69.1,83.1,72.8,46.6,1019.6,15.2,0.4,47.2,32.9,0.27
 2026-12-31,88489c1703fffff,99,8,98,0,1,[Range-Expansion] Northern Yellow Bat (1),59.3,75.8,69.6,41.9,1019.7,5.5,0.5,47.4,86.9,0.306
 2026-12-31,88489c171dfffff,193,15,188,1,4,"[Range-Expansion] Northern Yellow Bat (1), [Sentinel-Baseline] Mexican Free-tailed Bat (1)",59.0,75.8,67.2,42.0,1020.6,5.6,0.3,46.3,76.2,0.286
 2026-12-30,88489c1703fffff,88,6,88,0,0,None,48.1,71.3,53.6,37.5,1022.4,10.0,0.3,49.5,73.0,0.333
@@ -11,7 +13,5 @@ date,h3_res8,total_detections,unique_species,day_det,twilight_det,nocmig_det,pri
 2026-12-28,88489c171dfffff,83,5,82,1,0,None,46.6,67.5,56.6,39.0,1025.9,6.0,0.4,46.4,107.7,0.342
 2026-12-27,88489c1703fffff,30,4,30,0,0,None,49.7,67.6,56.6,39.7,1030.4,6.2,0.4,48.6,88.3,0.353
 2026-12-27,88489c171dfffff,98,6,98,0,0,None,49.6,67.6,56.7,39.6,1030.0,6.5,0.4,47.8,75.9,0.351
-2026-12-26,88489c1703fffff,47,9,36,3,8,"[Range-Expansion] Northern Yellow Bat (4), [Sentinel-Baseline] Mexican Free-tailed Bat (2)",52.8,75.3,68.7,42.5,1022.7,8.2,0.4,45.2,83.8,0.335
+2026-12-26,88489c1703fffff,46,9,36,3,7,"[Range-Expansion] Northern Yellow Bat (4), [Sentinel-Baseline] Mexican Free-tailed Bat (1)",52.8,75.3,69.0,42.5,1022.7,8.2,0.4,45.2,85.6,0.335
 2026-12-26,88489c171dfffff,129,11,117,4,8,"[Sentinel-Baseline] Mexican Free-tailed Bat (5), [Range-Expansion] Northern Yellow Bat (3)",52.7,75.3,65.0,43.1,1022.4,9.0,0.7,44.9,102.4,0.343
-2026-12-25,88489c1703fffff,15,1,15,0,0,None,65.2,66.7,65.5,40.6,1024.5,5.0,0.4,43.6,21.9,0.288
-2026-12-25,88489c171dfffff,14,3,13,1,0,None,63.2,65.6,65.4,40.7,1024.5,5.0,0.4,45.9,18.5,0.309
